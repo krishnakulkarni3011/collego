@@ -4,8 +4,8 @@ import { Badge } from '../ui/badge'
 
 const FAQS = [
   {
-    q: 'How can I check my examination results?',
-    a: 'Navigate to the Documents tab and download the transcript.',
+    q: 'How can I check my marks?',
+    a: 'Open the Marks tab to view your internal assessment and assignment marks.',
   },
   {
     q: 'How can I apply for revaluation or challenge valuation?',
@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: 'How can I check my internal assessment marks?',
-    a: 'Navigate to Academics -> Internal Assessment to view your subject-wise marks.',
+    a: 'Open the Marks tab and choose Internal Marks to view your subject-wise marks.',
   },
   {
     q: 'What should I do if there is an error in my attendance?',

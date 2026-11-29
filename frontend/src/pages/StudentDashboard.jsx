@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import { confirmAction } from '../components/common/ConfirmDialog.jsx'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { SquaresFour as LayoutDashboard, Clipboard as ClipboardCheck, BookmarkSimple as BookMarked, Calendar, CalendarBlank as CalendarDays, Briefcase, Bell, Sparkle as Sparkles, Target, TrendUp as TrendingUp, Download, PaperPlaneTilt as Send, FileText, GraduationCap, CheckCircle as CheckCircle2, Robot as Bot, Stack as Layers, Medal as Award, MagnifyingGlass as Search, Warning as AlertTriangle, ArrowsClockwise as RefreshCw, BookOpen, FolderOpen, Upload, Clock, Paperclip, Gear as Settings, Question as HelpCircle, Users, Eye, X, CalendarX as CalendarOff, ListChecks as ListTodo, Plus, Trash as Trash2, Newspaper } from '@phosphor-icons/react'
+import { SquaresFour as LayoutDashboard, Clipboard as ClipboardCheck, BookmarkSimple as BookMarked, Calendar, CalendarBlank as CalendarDays, Briefcase, Bell, Sparkle as Sparkles, Target, TrendUp as TrendingUp, Download, PaperPlaneTilt as Send, FileText, CheckCircle as CheckCircle2, Robot as Bot, Stack as Layers, MagnifyingGlass as Search, Warning as AlertTriangle, ArrowsClockwise as RefreshCw, BookOpen, FolderOpen, Upload, Clock, Paperclip, Gear as Settings, Question as HelpCircle, Users, Eye, X, CalendarX as CalendarOff, ListChecks as ListTodo, Plus, Trash as Trash2, Newspaper } from '@phosphor-icons/react'
 import {
   AreaChart, Area, ResponsiveContainer,
 } from 'recharts'
@@ -31,7 +31,6 @@ const sortReminders = (list = []) => [...list].sort((a, b) =>
   Number(a.completed) - Number(b.completed) ||
   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
-const GRADE_COLORS = { O: '#10b981', 'A+': '#059669', A: '#06b6d4', 'B+': '#3b82f6', B: '#0ea5e9', C: '#f59e0b', P: '#f59e0b', F: '#ef4444' }
 const DAY_ORDER = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
 const DAY_COLORS = { MONDAY: '#2563eb', TUESDAY: '#0d9488', WEDNESDAY: '#06b6d4', THURSDAY: '#10b981', FRIDAY: '#f59e0b', SATURDAY: '#ef4444' }
 
@@ -41,7 +40,7 @@ const NAV_SECTIONS = [
     title: 'Academics',
     items: [
       { id: 'attendance', label: 'Attendance', icon: ClipboardCheck },
-      { id: 'marks', label: 'Marks & CGPA', icon: BookMarked },
+      { id: 'marks', label: 'Marks', icon: BookMarked },
       { id: 'assignments', label: 'Assignments', icon: BookOpen },
       { id: 'materials', label: 'Study Materials', icon: FolderOpen },
       { id: 'questionPapers', label: 'Question Papers', icon: FileText },
@@ -97,7 +96,7 @@ function AttBadge({ pct }) {
 }
 
 // --- Overview Tab -------------------------------------------------------------
-function OverviewTab({ profile, overall, subjects, cgpa, notifications, placements, reminders = [], onTabChange, onCreateReminder, onToggleReminder, onDeleteReminder }) {
+function OverviewTab({ profile, overall, subjects, internalMarks = [], notifications, placements, reminders = [], onTabChange, onCreateReminder, onToggleReminder, onDeleteReminder }) {
   const [reminderTitle, setReminderTitle] = useState('')
   const now = new Date()
   const hour = now.getHours()
@@ -105,14 +104,22 @@ function OverviewTab({ profile, overall, subjects, cgpa, notifications, placemen
   const unread = notifications.filter(n => !n.read).length
   const overallPct = overall?.overallPercentage || 0
 
+  const internalEntries = (internalMarks || []).flatMap(m => [
+    { obtained: m.ia1ObtainedMarks, max: m.ia1MaxMarks },
+    { obtained: m.ia2ObtainedMarks, max: m.ia2MaxMarks },
+  ]).filter(e => e.obtained != null && Number(e.max) > 0)
+  const internalAvg = internalEntries.length
+    ? internalEntries.reduce((sum, e) => sum + (Number(e.obtained) / Number(e.max)) * 100, 0) / internalEntries.length
+    : 0
+
   const attData = [50, 60, 55, 70, 65, 78, 75, 80, 82, 87].map(v => ({ v }))
 
   const statCards = [
     { label: 'Overall Attendance', value: overallPct, decimals: 1, suffix: '%', icon: ClipboardCheck, accent: 'emerald',
       sub: `${overall?.totalPresent ?? 0}/${overall?.totalClasses ?? 0} classes`, onClick: () => onTabChange('attendance'),
       spark: <Sparkline data={attData} color="#10b981" />, glow: true },
-    { label: 'Current CGPA', value: cgpa?.cumulativeCgpa ?? 0, decimals: 2, icon: GraduationCap, accent: 'teal',
-      sub: `${cgpa?.totalCreditsAllSemesters?.toFixed(0) ?? 0} total credits`, onClick: () => onTabChange('marks'), glow: true },
+    { label: 'Internal Marks Avg', value: internalAvg, decimals: 1, suffix: '%', icon: BookMarked, accent: 'teal',
+      sub: `${internalMarks?.length ?? 0} subjects assessed`, onClick: () => onTabChange('marks'), glow: true },
     { label: 'Notifications', value: unread, icon: Bell, accent: 'blue',
       sub: `${notifications.length} total`, onClick: () => onTabChange('notifications'),
       spark: <Sparkline data={[{ v: 3 }, { v: 5 }, { v: 2 }, { v: 7 }, { v: 4 }]} color="#3b82f6" />, glow: true },
@@ -357,60 +364,25 @@ function AttendanceTab({ overall, subjects, semesters, onSemesterChange, loading
 }
 
 // --- Marks -------------------------------------------------------------------
-function MarksTab({ internalMarks, cgpa }) {
-  const [view, setView] = useState('cgpa')
+function MarksTab({ internalMarks = [], assignments = [] }) {
+  const [view, setView] = useState('internal')
+  const gradedAssignments = (assignments || []).filter(a =>
+    a.marks != null || a.submissionStatus === 'GRADED'
+  )
   return (
     <div className="space-y-6">
-      <PageTitle icon={BookMarked} title="Marks & Results" subtitle="Semester grades, CGPA and internal assessment marks." accent="teal"
-        image={uiImages.graduation} imageAlt="Graduation celebration"
+      <PageTitle icon={BookMarked} title="Marks" subtitle="Your internal assessment and assignment marks." accent="teal"
+        image={uiImages.groupStudy} imageAlt="Students studying together"
         actions={
-          <div className="flex bg-white border border-white/60 rounded-2xl p-1 backdrop-blur-sm">
-            {[['cgpa', 'CGPA / SGPA'], ['internal', 'Internal Marks']].map(([id, label]) => (
+          <div className="flex bg-white border border-white/60 rounded-2xl p-1">
+            {[['internal', 'Internal Marks'], ['assignments', 'Assignment Marks']].map(([id, label]) => (
               <button key={id} onClick={() => setView(id)} className={cn('px-4 py-2 rounded-xl text-xs font-medium transition-all', view === id ? 'bg-teal-600 text-white shadow-sm shadow-teal-500/20' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50')}>{label}</button>
             ))}
           </div>
         }
       />
-      {view === 'cgpa' ? (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <StatCard index={0} label="Cumulative CGPA" value={cgpa?.cumulativeCgpa ?? 0} decimals={2} icon={GraduationCap} accent="teal" sub="Across all semesters" glow />
-            <StatCard index={1} label="Total Credits" value={cgpa?.totalCreditsAllSemesters ?? 0} icon={Award} accent="blue" sub="Credits earned" glow />
-          </div>
-          {(cgpa?.semesters || []).map(sem => (
-            <div key={sem.semesterId} className="glass-card overflow-hidden border border-white/60">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-white/60 bg-white/30">
-                <div>
-                  <p className="font-semibold text-slate-800">{sem.semesterName}</p>
-                  <p className="text-[10px] text-slate-400">{sem.academicYear} - {sem.totalCredits?.toFixed(0)} credits</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-bold text-teal-600">{fmtNum(sem.sgpa)}</p>
-                  <p className="text-[10px] text-slate-400">SGPA</p>
-                </div>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="collego-table">
-                  <thead><tr><th>Subject</th><th style={{ textAlign: 'center' }}>Credits</th><th style={{ textAlign: 'center' }}>Marks</th><th style={{ textAlign: 'center' }}>Grade</th><th style={{ textAlign: 'center' }}>GP</th></tr></thead>
-                  <tbody>
-                    {(sem.subjects || []).map(sub => (
-                      <tr key={sub.sectionId} className="hover:bg-white/30 transition-colors">
-                        <td><p className="text-slate-800">{sub.courseName}</p><p className="text-[10px] text-slate-400 font-mono">{sub.courseCode}</p></td>
-                        <td style={{ textAlign: 'center', color: '#64748b' }}>{sub.credits}</td>
-                        <td style={{ textAlign: 'center' }}>{sub.obtainedMarks != null ? `${sub.obtainedMarks}/${sub.maxMarks}` : '-'}</td>
-                        <td style={{ textAlign: 'center' }}><span className="font-bold" style={{ color: GRADE_COLORS[sub.grade] || '#64748b' }}>{sub.grade || '-'}</span></td>
-                        <td style={{ textAlign: 'center', color: '#64748b' }}>{sub.gradePoints?.toFixed(1) ?? '-'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ))}
-          {!cgpa?.semesters?.length && <EmptyState icon={GraduationCap} title="No results yet" accent="teal" description="Your semester results will appear here." />}
-        </div>
-      ) : (
-        <div className="glass-card overflow-hidden border border-white/60">
+      {view === 'internal' ? (
+        <Panel title="Internal Assessment" icon={ClipboardCheck} accent="teal">
           <div className="overflow-x-auto">
             <table className="collego-table">
               <thead><tr><th>Subject</th><th style={{ textAlign: 'center' }}>IA-1 (Obtained / Max)</th><th style={{ textAlign: 'center' }}>IA-2 (Obtained / Max)</th></tr></thead>
@@ -426,7 +398,26 @@ function MarksTab({ internalMarks, cgpa }) {
               </tbody>
             </table>
           </div>
-        </div>
+        </Panel>
+      ) : (
+        <Panel title="Assignment Marks" icon={BookOpen} accent="amber">
+          <div className="overflow-x-auto">
+            <table className="collego-table">
+              <thead><tr><th>Assignment</th><th>Subject</th><th style={{ textAlign: 'center' }}>Obtained / Max</th><th style={{ textAlign: 'center' }}>Status</th></tr></thead>
+              <tbody>
+                {gradedAssignments.map(a => (
+                  <tr key={a.id} className="hover:bg-white/30 transition-colors">
+                    <td className="font-semibold text-slate-800">{a.title}</td>
+                    <td><p className="text-slate-600">{a.courseName || '-'}</p><p className="text-[10px] text-slate-400 font-mono">{a.courseCode || ''}</p></td>
+                    <td style={{ textAlign: 'center' }} className="text-amber-600 font-semibold">{a.marks != null ? `${fmtNum(a.marks, 1)} / ${a.maxMarks ?? '-'}` : '-'}</td>
+                    <td style={{ textAlign: 'center' }}><Badge variant={a.submissionStatus === 'GRADED' ? 'success' : 'secondary'}>{a.submissionStatus || 'Graded'}</Badge></td>
+                  </tr>
+                ))}
+                {!gradedAssignments.length && <tr><td colSpan={4} className="text-center text-slate-400 py-14">No assignment marks found.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
       )}
     </div>
   )
@@ -1115,17 +1106,6 @@ const stripMarkdown = (text) => String(text ?? '')
   .replace(/^#{1,6}\s+/gm, '')
   .replace(/^\s*[-*]\s+/gm, '- ')
 
-const formatPerformanceInsight = (r) => [
-  ' Performance prediction',
-  '',
-  `Predicted SGPA: ${fmtNumber(r.predictedSgpa)}`,
-  `Predicted CGPA: ${fmtNumber(r.predictedCgpa)}`,
-  `Trend: ${r.trend || '-'}`,
-  `Risk level: ${r.riskLevel || '-'}`,
-  `Confidence: ${Math.round((r.confidenceScore || 0) * 100)}%`,
-  ...(r.insights?.length ? ['', ...r.insights.map(i => `- ${i}`)] : []),
-].join('\n')
-
 const formatAttendanceRisk = (r) => [
   ' Attendance risk',
   '',
@@ -1155,8 +1135,8 @@ const formatPlacementReadiness = (r) => [
   ...(r.mockInterviewQuestions?.length ? ['', 'Mock interview questions:', ...r.mockInterviewQuestions.slice(0, 5).map(s => `- ${s}`)] : []),
 ].filter(Boolean).join('\n')
 
-function AiAssistantTab({ overall, cgpa }) {
-  const [messages, setMessages] = useState([{ role: 'assistant', content: "Hi! I'm Collego AI  Ask me anything about your attendance, marks, placements, timetable, and more. You can also use the quick tools below for predictions, risk analysis, placement readiness and smart search." }])
+function AiAssistantTab({ overall }) {
+  const [messages, setMessages] = useState([{ role: 'assistant', content: "Hi! I'm Collego AI  Ask me anything about your attendance, marks, placements, timetable, and more. You can also use the quick tools below for risk analysis, placement readiness and smart search." }])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [actionLoading, setActionLoading] = useState('')
@@ -1176,7 +1156,7 @@ function AiAssistantTab({ overall, cgpa }) {
         const route = res.data?.route ? `\n\nOpen: ${res.data.route}` : ''
         append(`${res.data?.message || 'No matching records found.'}${route}`)
       } else {
-        const res = await api.post('/api/ai/chat', { message: text, history: messages.slice(-6).map(m => ({ role: m.role, content: m.content })), context: { attendance: overall, cgpa } })
+        const res = await api.post('/api/ai/chat', { message: text, history: messages.slice(-6).map(m => ({ role: m.role, content: m.content })), context: { attendance: overall } })
         append(res.data.reply || "I couldn't process that. Please try again.")
       }
     } catch {
@@ -1188,16 +1168,12 @@ function AiAssistantTab({ overall, cgpa }) {
     if (actionLoading) return
     setActionLoading(kind)
     const prompts = {
-      performance: 'Predict my performance',
       risk: 'Show my attendance risk',
       placement: 'Am I placement ready?',
     }
     setMessages(prev => [...prev, { role: 'user', content: prompts[kind] }])
     try {
-      if (kind === 'performance') {
-        const res = await api.get('/api/ai/performance-prediction')
-        append(formatPerformanceInsight(res.data || {}))
-      } else if (kind === 'risk') {
+      if (kind === 'risk') {
         const res = await api.get('/api/ai/attendance-risk')
         append(formatAttendanceRisk(res.data || {}))
       } else {
@@ -1209,10 +1185,9 @@ function AiAssistantTab({ overall, cgpa }) {
     } finally { setActionLoading('') }
   }
 
-  const quickPrompts = ['What is my current attendance?', 'Show my CGPA', 'What placements are available?', 'Show my timetable', 'Where are my study materials?']
+  const quickPrompts = ['What is my current attendance?', 'Show my internal marks', 'What placements are available?', 'Show my timetable', 'Where are my study materials?']
 
   const tools = [
-    { key: 'performance', label: 'Performance prediction', icon: Target, onClick: () => runInsight('performance') },
     { key: 'risk', label: 'Attendance risk', icon: AlertTriangle, onClick: () => runInsight('risk') },
     { key: 'placement', label: 'Placement readiness', icon: Briefcase, onClick: () => runInsight('placement') },
     { key: 'search', label: 'Smart search', icon: Search, onClick: () => { setMode('search'); setInput('') } },
@@ -1222,7 +1197,7 @@ function AiAssistantTab({ overall, cgpa }) {
 
   return (
     <div className="space-y-4 flex flex-col h-[calc(100vh-160px)]">
-      <PageTitle icon={Sparkles} title="AI College Assistant" subtitle="Ask anything, or use the built-in prediction, risk, placement and search tools." accent="teal"
+      <PageTitle icon={Sparkles} title="AI College Assistant" subtitle="Ask anything, or use the built-in risk, placement and search tools." accent="teal"
         image={uiImages.onlineLearning} imageAlt="Student learning online"
         actions={<Badge variant="amber">AI Powered</Badge>} />
 
@@ -1503,7 +1478,6 @@ export default function StudentDashboard() {
   const [profile, setProfile] = useState(null)
   const [overall, setOverall] = useState(null)
   const [subjects, setSubjects] = useState([])
-  const [cgpa, setCgpa] = useState(null)
   const [notifications, setNotifications] = useState([])
   const [timetable, setTimetable] = useState(null)
   const [internalMarks, setInternalMarks] = useState([])
@@ -1593,11 +1567,10 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     const load = async () => {
-      const [prRes, atRes, ovRes, cgRes, notRes, ttRes, imRes, plRes, semRes, mySemRes, remRes, nlRes, asRes, maRes, qpRes, fdRes, ucRes] = await Promise.allSettled([
+      const [prRes, atRes, ovRes, notRes, ttRes, imRes, plRes, semRes, mySemRes, remRes, nlRes, asRes, maRes, qpRes, fdRes, ucRes] = await Promise.allSettled([
         api.get('/api/student/profile'),
         api.get('/api/student/attendance'),
         api.get('/api/student/attendance/overall'),
-        api.get('/api/student/cgpa'),
         api.get('/api/student/notifications'),
         api.get('/api/student/timetable'),
         api.get('/api/student/marks/internal'),
@@ -1615,7 +1588,6 @@ export default function StudentDashboard() {
       if (prRes.status === 'fulfilled') setProfile(prRes.value.data)
       if (atRes.status === 'fulfilled') setSubjects(Array.isArray(atRes.value.data) ? atRes.value.data : [])
       if (ovRes.status === 'fulfilled') setOverall(ovRes.value.data)
-      if (cgRes.status === 'fulfilled') setCgpa(cgRes.value.data)
       if (notRes.status === 'fulfilled') setNotifications(Array.isArray(notRes.value.data) ? notRes.value.data : [])
       if (ttRes.status === 'fulfilled') setTimetable(ttRes.value.data)
       if (imRes.status === 'fulfilled') setInternalMarks(Array.isArray(imRes.value.data) ? imRes.value.data : [])
@@ -1674,9 +1646,9 @@ export default function StudentDashboard() {
 
   const renderTab = () => {
     switch (activeTab) {
-      case 'overview': return <OverviewTab profile={profile} overall={overall} subjects={subjects} cgpa={cgpa} notifications={notifications} placements={placements} reminders={reminders} onTabChange={handleTabChange} onCreateReminder={handleCreateReminder} onToggleReminder={handleToggleReminder} onDeleteReminder={handleDeleteReminder} />
+      case 'overview': return <OverviewTab profile={profile} overall={overall} subjects={subjects} internalMarks={internalMarks} notifications={notifications} placements={placements} reminders={reminders} onTabChange={handleTabChange} onCreateReminder={handleCreateReminder} onToggleReminder={handleToggleReminder} onDeleteReminder={handleDeleteReminder} />
       case 'attendance': return <AttendanceTab overall={overall} subjects={subjects} semesters={semesters} onSemesterChange={handleSemesterChange} loading={loadingTab} />
-      case 'marks': return <MarksTab internalMarks={internalMarks} cgpa={cgpa} />
+      case 'marks': return <MarksTab internalMarks={internalMarks} assignments={assignments} />
       case 'assignments': return <AssignmentsTab assignments={assignments} loading={loadingTab} onSubmit={handleSubmitAssignment} onDownload={handleDownload} />
       case 'materials': return <MaterialsTab materials={materials} loading={loadingTab} onDownload={handleDownload} />
       case 'questionPapers': return <QuestionPapersTab papers={questionPapers} onDownload={handleDownload} />
@@ -1687,7 +1659,7 @@ export default function StudentDashboard() {
       case 'notifications': return <NotificationsTab notifications={notifications} onMarkRead={handleMarkRead} />
       case 'documents': return <DocumentsTab semesters={mySemesters} showMessage={showMsg} />
       case 'newsletters': return <NewslettersTab newsletters={newsletters} showMessage={showMsg} />
-      case 'aiAssistant': return <AiAssistantTab overall={overall} cgpa={cgpa} />
+      case 'aiAssistant': return <AiAssistantTab overall={overall} />
       case 'aiResumeAnalyzer': return <AiResumeAnalyzerTab />
       case 'settings': return <SettingsTab showMsg={showMsg} accent="blue" />
       case 'help': return <HelpTab accent="blue" />
