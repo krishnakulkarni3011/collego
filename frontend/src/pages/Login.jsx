@@ -7,7 +7,7 @@ import {
 import { authService } from '../services/authService'
 import { cn } from '../lib/utils'
 import { Button } from '../components/ui/button'
-import collegoLogo from '../assets/brand/collego-logo.png'
+import heroBanner from '../assets/brand/campus-reimagined-hero.png'
 
 const ROLES = [
   {
@@ -47,31 +47,6 @@ const ROLES = [
     placeholder: 'Enter your email'
   },
 ]
-
-function Particles() {
-  const particles = Array.from({ length: 22 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 5 + 2,
-    duration: Math.random() * 10 + 7,
-    delay: Math.random() * 5,
-  }))
-
-  return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {particles.map(p => (
-        <motion.div
-          key={p.id}
-          className="absolute rounded-full bg-blue-200/40 blur-sm"
-          style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size }}
-          animate={{ y: [-25, 25, -25], opacity: [0.15, 0.5, 0.15] }}
-          transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      ))}
-    </div>
-  )
-}
 
 export default function Login() {
   const [step, setStep] = useState('role')
@@ -147,32 +122,12 @@ export default function Login() {
   const progress = step === 'role' ? 50 : 100
 
   return (
-    <div className="min-h-screen flex flex-col portal-bg login-bg relative overflow-x-hidden">
-      <div className="bg-mesh" />
-      <Particles />
-
-      {/* Brand header */}
-      <header className="relative z-10 flex flex-col items-center text-center px-6 pt-6 pb-6 lg:pt-10 lg:pb-8">
-        <motion.img
-          src={collegoLogo}
-          alt="Collego - Campus. Reimagined."
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          style={{ height: 'clamp(112px, 17vh, 164px)' }}
-          className="w-auto select-none drop-shadow-[0_14px_30px_rgba(15,23,42,0.12)]"
-          draggable={false}
-        />
-        <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-          The Future of{' '}
-          <span className="bg-gradient-to-r from-blue-600 via-teal-600 to-cyan-500 bg-clip-text text-transparent">
-            College Management
-          </span>
-        </h1>
-      </header>
+    <div className="min-h-screen relative flex items-center justify-center overflow-hidden px-4 py-10">
+      <div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url(${heroBanner})` }} />
+      <div className="absolute inset-0 bg-white/40 backdrop-blur-[2px]" />
 
       {/* Centered sign-in */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-6 pb-10">
+      <main className="relative z-10 w-full flex justify-center">
         <div className="w-full max-w-[440px]">
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -185,7 +140,7 @@ export default function Login() {
                 className="h-full rounded-r-full"
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.5, ease: 'easeInOut' }}
-                style={{ background: 'linear-gradient(90deg, #6366f1, #8b5cf6)' }}
+                style={{ background: 'linear-gradient(90deg, #2563eb, #0d9488, #f59e0b)' }}
               />
             </div>
 
