@@ -48,6 +48,8 @@ tfplan
 # Local sensitive files
 credentials.txt
 response.json
+collego-rotated-secrets*
+*rotated-secrets*
 
 # Binary Tools & Zips
 infra/apache-maven-*/
