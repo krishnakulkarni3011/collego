@@ -1245,7 +1245,7 @@ function PlacementsTab({ placementStats, notices = [], departments = [], users =
               </select>
             </div>
             <div className="sm:col-span-2 lg:col-span-3"><label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Description</label><textarea rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Role, location, rounds and other drive details..." className="collego-input resize-none" /></div>
-            <div className="sm:col-span-2"><label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Eligibility Criteria</label><input value={form.eligibilityCriteria} onChange={e => setForm({ ...form, eligibilityCriteria: e.target.value })} placeholder="e.g., CGPA >= 7.0, no active backlogs" className="collego-input" /></div>
+            <div className="sm:col-span-2"><label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Eligibility Criteria</label><input value={form.eligibilityCriteria} onChange={e => setForm({ ...form, eligibilityCriteria: e.target.value })} placeholder="e.g., 75% attendance, no active backlogs" className="collego-input" /></div>
             <div>
               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Attachment (optional)</label>
               <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onChange={e => setFile(e.target.files?.[0] || null)}
