@@ -15,7 +15,8 @@ const ROLES = [
     label: 'Student',
     description: 'Login with USN',
     icon: GraduationCap,
-    grad: 'from-emerald-500 to-teal-500',
+    card: 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/25',
+    ring: 'ring-emerald-300',
     text: 'text-emerald-600',
     iconBg: 'bg-emerald-50',
     iconColor: 'text-emerald-600',
@@ -27,11 +28,12 @@ const ROLES = [
     label: 'Faculty',
     description: 'Manage courses & students',
     icon: BookOpen,
-    grad: 'from-teal-500 to-orange-500',
-    text: 'text-teal-600',
-    iconBg: 'bg-teal-50',
-    iconColor: 'text-teal-600',
-    badgeColor: 'bg-teal-500',
+    card: 'bg-gradient-to-br from-blue-600 to-cyan-600 shadow-blue-500/25',
+    ring: 'ring-blue-300',
+    text: 'text-blue-600',
+    iconBg: 'bg-blue-50',
+    iconColor: 'text-blue-600',
+    badgeColor: 'bg-blue-500',
     placeholder: 'Enter your email'
   },
   {
@@ -39,11 +41,12 @@ const ROLES = [
     label: 'Admin',
     description: 'System administration',
     icon: Shield,
-    grad: 'from-blue-500 to-blue-500',
-    text: 'text-blue-600',
-    iconBg: 'bg-blue-50',
-    iconColor: 'text-blue-600',
-    badgeColor: 'bg-blue-500',
+    card: 'bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/25',
+    ring: 'ring-amber-300',
+    text: 'text-amber-600',
+    iconBg: 'bg-amber-50',
+    iconColor: 'text-amber-600',
+    badgeColor: 'bg-amber-500',
     placeholder: 'Enter your email'
   },
 ]
@@ -165,35 +168,39 @@ export default function Login() {
                         const Icon = role.icon
                         const isActive = selectedRole === role.id
                         return (
-                          <button
+                          <motion.button
                             key={role.id}
                             id={`role-${role.id.toLowerCase()}`}
                             onClick={() => { setSelectedRole(role.id); setError(''); setUsername(''); setPassword('') }}
+                            whileHover={{ y: -4 }}
+                            whileTap={{ scale: 0.97 }}
                             className={cn(
-                              'relative flex flex-col items-center gap-3 p-4 rounded-2xl border-2 transition-all duration-300 focus:outline-none group',
+                              'relative flex flex-col items-center gap-2.5 p-4 rounded-2xl text-white shadow-lg transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 overflow-hidden',
+                              role.card,
                               isActive
-                                ? `${cn(role.iconBg, role.badgeColor.replace('bg-', 'border-'))}`
-                                : 'border-slate-300/80 hover:border-blue-400 bg-white/70 hover:bg-blue-50/70'
+                                ? cn('ring-4 ring-offset-2 scale-[1.02] shadow-xl', role.ring)
+                                : 'opacity-95 hover:opacity-100 hover:shadow-xl'
                             )}
                           >
+                            <span className="pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full bg-white/15" />
                             {isActive && (
-                              <motion.div
+                              <motion.span
                                 layoutId="roleCheck"
-                                className={cn('absolute top-2.5 right-2.5 w-4 h-4 rounded-full flex items-center justify-center', role.badgeColor)}
+                                className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-white text-slate-900 shadow"
                                 initial={{ scale: 0 }}
                                 animate={{ scale: 1 }}
                               >
-                                <CheckCircle2 size={10} className="text-white" />
-                              </motion.div>
+                                <CheckCircle2 size={12} weight="fill" />
+                              </motion.span>
                             )}
-                            <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center transition-all', isActive ? role.iconBg : 'bg-white border border-slate-300/80 group-hover:border-blue-400')}>
-                              <Icon size={20} className={isActive ? role.iconColor : 'text-slate-400 group-hover:text-slate-500'} />
-                            </div>
-                            <div className="text-center">
-                              <p className={cn('text-sm font-semibold', isActive ? role.text : 'text-slate-500 group-hover:text-slate-700')}>{role.label}</p>
-                              <p className="text-[9px] text-slate-400 mt-0.5 leading-tight">{role.description}</p>
-                            </div>
-                          </button>
+                            <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/30">
+                              <Icon size={22} weight="duotone" className="text-white" />
+                            </span>
+                            <span className="relative text-center">
+                              <span className="block text-sm font-bold tracking-tight text-white">{role.label}</span>
+                              <span className="mt-0.5 block text-[9px] leading-tight text-white/80">{role.description}</span>
+                            </span>
+                          </motion.button>
                         )
                       })}
                     </div>
