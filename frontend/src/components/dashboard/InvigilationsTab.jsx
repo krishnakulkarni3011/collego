@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { CalendarDays, Clock, MapPin, Users } from 'lucide-react'
+import { CalendarBlank as CalendarDays, Clock, MapPin, Users } from '@phosphor-icons/react'
 import api from '../../services/api'
 import { PageTitle, Panel, Spinner } from './PortalUI'
 import { Badge } from '../ui/badge'
@@ -55,7 +55,7 @@ export function InvigilationsTab({ showMsg }) {
   )
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20"><Spinner color="violet" /></div>
+    return <div className="flex items-center justify-center py-20"><Spinner color="teal" /></div>
   }
 
   return (
@@ -64,11 +64,11 @@ export function InvigilationsTab({ showMsg }) {
         icon={CalendarDays}
         title="Invigilation Duties"
         subtitle="Examination papers assigned to you by the examination section."
-        accent="violet"
+        accent="teal"
         actions={<Badge variant={upcoming.length > 0 ? 'info' : 'secondary'}>{upcoming.length} upcoming</Badge>}
       />
 
-      <Panel title="Upcoming duties" icon={Clock} accent="violet">
+      <Panel title="Upcoming duties" icon={Clock} accent="teal">
         {upcoming.length === 0 ? (
           <p className="text-xs text-slate-400">No upcoming invigilation duties have been assigned to you.</p>
         ) : renderTable(upcoming)}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { GraduationCap } from 'lucide-react'
+import { GraduationCap } from '@phosphor-icons/react'
 import { PageTitle, Panel, EmptyState, Spinner } from './PortalUI'
 import { Badge } from '../ui/badge'
 import api from '../../services/api'
@@ -40,7 +40,7 @@ export function GraduatedStudentsTab({ endpoint, title = 'Graduated Students' })
         </div>
       ) : (
         Object.keys(groups).sort().map(dept => (
-          <Panel key={dept} title={dept} icon={GraduationCap} accent="violet">
+          <Panel key={dept} title={dept} icon={GraduationCap} accent="teal">
             <div className="overflow-x-auto">
               <table className="collego-table">
                 <thead><tr><th>Name</th><th>USN</th><th>Department</th><th>Years</th></tr></thead>

@@ -2,14 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { confirmAction } from '../components/common/ConfirmDialog.jsx'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  LayoutDashboard, BookOpen, ClipboardCheck, ClipboardList, FileText,
-  Megaphone, ChevronRight, GraduationCap, Users, BookMarked,
-  FolderOpen, Plus, CheckCircle2, X, Send,
-  ArrowLeft, Clock, Upload, Download, RefreshCw, Layers,
-  BookUser, Settings, HelpCircle, CalendarDays, Eye, Paperclip, Trash2,
-  Crown, CalendarOff, Briefcase, ListTodo, ShieldCheck, Newspaper
-} from 'lucide-react'
+import { SquaresFour as LayoutDashboard, BookOpen, Clipboard as ClipboardCheck, ListChecks as ClipboardList, FileText, Megaphone, CaretRight as ChevronRight, GraduationCap, Users, BookmarkSimple as BookMarked, FolderOpen, Plus, CheckCircle as CheckCircle2, X, PaperPlaneTilt as Send, ArrowLeft, Clock, Upload, Download, ArrowsClockwise as RefreshCw, Stack as Layers, AddressBook as BookUser, Gear as Settings, Question as HelpCircle, CalendarBlank as CalendarDays, Eye, Paperclip, Trash as Trash2, Crown, CalendarX as CalendarOff, Briefcase, ListChecks as ListTodo, ShieldCheck, Newspaper } from '@phosphor-icons/react'
 import { authService } from '../services/authService'
 import api from '../services/api'
 import { downloadFile, fileObjectUrl, previewFile } from '../lib/download'
@@ -33,7 +26,7 @@ import { timeAgo } from '../lib/time'
 // --- Helpers -----------------------------------------------------------------
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'
 const fmtNum = (n, dp = 2) => (n == null ? '-' : Number(n).toFixed(dp))
-const PIE_COLORS = ['#4f46e5', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444']
+const PIE_COLORS = ['#2563eb', '#0d9488', '#06b6d4', '#10b981', '#f59e0b', '#ef4444']
 const TARGET_YEAR_OPTIONS = [
   { value: '1', label: 'I Year' },
   { value: '2', label: 'II Year' },
@@ -114,22 +107,22 @@ function OverviewTab({ sections, overviewData, onSectionSelect, reminders = [], 
         name="Professor"
         subtitle="Here's a summary of your teaching assignments and recent activity."
         quote="Teaching is the profession that creates all other professions"
-        accent="violet"
+        accent="teal"
         image={welcomeFaculty}
       />
 
       {overviewData && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <StatCard index={0} label="Sections Assigned" value={overviewData.totalSections} icon={Layers} accent="violet" glow />
+          <StatCard index={0} label="Sections Assigned" value={overviewData.totalSections} icon={Layers} accent="teal" glow />
           <StatCard index={1} label="Total Students" value={overviewData.totalStudents} icon={Users} accent="blue" glow />
           <StatCard index={2} label="Unique Courses" value={overviewData.courses.length} icon={BookMarked} accent="emerald" glow />
           <StatCard index={3} label="Semesters" value={overviewData.semesters.length} icon={GraduationCap} accent="amber" glow />
         </div>
       )}
 
-      <Panel title="My Teaching Sections" icon={BookOpen} accent="violet" bodyClassName="!flex-none" hover>
+      <Panel title="My Teaching Sections" icon={BookOpen} accent="teal" bodyClassName="!flex-none" hover>
         {sections.length === 0 ? (
-          <EmptyState icon={BookOpen} title="No sections assigned" accent="violet" description="Assign yourself a subject from My Subject Assignments to load your sections and students. If you already assigned one, reload the page." />
+          <EmptyState icon={BookOpen} title="No sections assigned" accent="teal" description="Assign yourself a subject from My Subject Assignments to load your sections and students. If you already assigned one, reload the page." />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {sections.map((sec, i) => (
@@ -139,13 +132,13 @@ function OverviewTab({ sections, overviewData, onSectionSelect, reminders = [], 
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.06 }}
                 onClick={() => onSectionSelect(sec)}
-                className="text-left rounded-2xl p-5 border border-white/60 bg-white/70 backdrop-blur-sm hover:bg-white hover:border-indigo-300/70 hover:shadow-xl hover:shadow-indigo-500/10 transition-all group"
+                className="text-left rounded-2xl p-5 border border-white/60 bg-white/70 backdrop-blur-sm hover:bg-white hover:border-blue-300/70 hover:shadow-xl hover:shadow-blue-500/10 transition-all group"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-bold text-slate-800 group-hover:text-violet-600 transition-colors leading-tight">{sec.courseName}</h4>
-                      {sec.openElective && <Badge variant="purple" className="text-[9px] px-1.5 py-0">Open Elective</Badge>}
+                      <h4 className="font-bold text-slate-800 group-hover:text-teal-600 transition-colors leading-tight">{sec.courseName}</h4>
+                      {sec.openElective && <Badge variant="amber" className="text-[9px] px-1.5 py-0">Open Elective</Badge>}
                     </div>
                     <p className="text-[10px] text-slate-400 font-mono mt-1">{sec.courseCode} - Sec {sec.sectionName}</p>
                   </div>
@@ -165,7 +158,7 @@ function OverviewTab({ sections, overviewData, onSectionSelect, reminders = [], 
                       return <div key={tab.id} className="w-6 h-6 rounded-lg bg-white border border-white/60 flex items-center justify-center shadow-xs"><Icon size={10} className="text-slate-400" /></div>
                     })}
                   </div>
-                  <span className="text-xs text-violet-600 group-hover:text-violet-700 transition-colors flex items-center gap-1 font-semibold">Manage <ChevronRight size={11} /></span>
+                  <span className="text-xs text-teal-600 group-hover:text-teal-700 transition-colors flex items-center gap-1 font-semibold">Manage <ChevronRight size={11} /></span>
                 </div>
               </motion.button>
             ))}
@@ -205,7 +198,7 @@ function OverviewTab({ sections, overviewData, onSectionSelect, reminders = [], 
         )}
       </Panel>
 
-      <EventBox accent="violet" />
+      <EventBox accent="teal" />
 
       <ImageStrip
         title="Teaching Moments"
@@ -234,11 +227,11 @@ function SectionHeader({ section, activeTab, onTabChange, onBack }) {
   return (
     <div className="mb-6">
       <div className="flex items-center gap-3 mb-4">
-        <button onClick={onBack} className="p-2 rounded-xl text-slate-400 hover:text-violet-600 hover:bg-white/60 transition-all">
+        <button onClick={onBack} className="p-2 rounded-xl text-slate-400 hover:text-teal-600 hover:bg-white/60 transition-all">
           <ArrowLeft size={15} />
         </button>
         <h2 className="text-lg font-bold text-slate-900">{section.courseName}</h2>
-        <Badge variant="purple" className="text-[10px] px-2.5 py-0.5">{section.courseCode}</Badge>
+        <Badge variant="amber" className="text-[10px] px-2.5 py-0.5">{section.courseCode}</Badge>
         {section.openElective && <Badge variant="success" className="text-[10px] px-2.5 py-0.5">Open Elective</Badge>}
         <p className="text-xs text-slate-400 ml-3 hidden sm:block">{section.sectionName} - {section.semesterName} - {section.enrolledStudents} students</p>
         {headerImage && (
@@ -256,7 +249,7 @@ function SectionHeader({ section, activeTab, onTabChange, onBack }) {
               onClick={() => onTabChange(tab.id)}
               className={cn(
                 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all',
-                activeTab === tab.id ? 'bg-violet-600 text-white shadow-sm shadow-violet-500/20' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                activeTab === tab.id ? 'bg-teal-600 text-white shadow-sm shadow-teal-500/20' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
               )}
             >
               <Icon size={12} /> {tab.label}
@@ -405,7 +398,7 @@ function StudentDetailsTab({ section, onDownload, loading }) {
   return (
     <div className="space-y-6">
       <div className="glass-card p-6 border border-white/60 flex flex-col sm:flex-row sm:items-center gap-5">
-        <div className="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+        <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
           <Users size={24} />
         </div>
         <div className="min-w-0 flex-1">
@@ -424,7 +417,7 @@ function StudentDetailsTab({ section, onDownload, loading }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="glass-card p-5 border border-white/60">
           <h4 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2">
-            <ClipboardList size={14} className="text-violet-600" /> Included in the PDF
+            <ClipboardList size={14} className="text-teal-600" /> Included in the PDF
           </h4>
           <ul className="space-y-2 text-xs text-slate-500">
             {['Enrollment number and student name', 'Email address and phone number', 'Department, semester and academic year', 'Section, admission year and CR status'].map(item => (
@@ -437,7 +430,7 @@ function StudentDetailsTab({ section, onDownload, loading }) {
         </div>
         <div className="glass-card p-5 border border-white/60">
           <h4 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2">
-            <BookOpen size={14} className="text-violet-600" /> Section summary
+            <BookOpen size={14} className="text-teal-600" /> Section summary
           </h4>
           <div className="space-y-2 text-xs text-slate-500">
             <p><span className="font-semibold text-slate-700">Course:</span> {section.courseName} ({section.courseCode})</p>
@@ -458,7 +451,7 @@ function UpcomingPlacementsTab({ placements, loading, onRefresh }) {
         icon={Briefcase}
         title="Upcoming Placements"
         subtitle="Active placement drives shared by the placement cell."
-        accent="violet"
+        accent="teal"
         image={uiImages.graduation}
         imageAlt="Graduation celebration"
         actions={
@@ -510,7 +503,7 @@ function InternalMarksTab({ examName, setExamName, maxMarks, setMaxMarks, marksE
   return (
     <div className="space-y-6">
       <div className="glass-card p-6 border border-white/60">
-        <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={14} className="text-violet-500" /> Enter Internal Marks</h3>
+        <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={14} className="text-teal-500" /> Enter Internal Marks</h3>
         <div className="grid grid-cols-2 gap-4 mb-5">
           <div>
             <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Exam Name</label>
@@ -559,7 +552,7 @@ function InternalMarksTab({ examName, setExamName, maxMarks, setMaxMarks, marksE
                   <tr key={m.id} className="hover:bg-white/30 transition-colors">
                     <td><p className="text-slate-800">{m.studentName}</p><code className="text-[10px] text-slate-400">{m.enrollmentNumber}</code></td>
                     <td><Badge variant="secondary">{m.examName}</Badge></td>
-                    <td style={{ textAlign: 'center', color: '#7c3aed', fontWeight: 600 }}>{m.obtainedMarks}</td>
+                    <td style={{ textAlign: 'center', color: '#0d9488', fontWeight: 600 }}>{m.obtainedMarks}</td>
                     <td style={{ textAlign: 'center', color: '#64748b' }}>{m.maxMarks}</td>
                   </tr>
                 ))}
@@ -672,7 +665,7 @@ function StudentPerformanceTab({ data, loading }) {
     <div className="space-y-6">
       <PageTitle icon={Users} title="Student Performance" subtitle="Attendance and internal marks per student." accent="emerald" image={uiImages.groupStudy} imageAlt="Students collaborating" />
       {loading ? (
-        <div className="flex justify-center py-16"><Spinner color="violet" /></div>
+        <div className="flex justify-center py-16"><Spinner color="teal" /></div>
       ) : (
         <div className="glass-card overflow-hidden border border-white/60">
           <div className="overflow-x-auto">
@@ -686,8 +679,8 @@ function StudentPerformanceTab({ data, loading }) {
                       <td className="text-slate-800 font-medium">{s.studentName}</td>
                       <td><code className="text-[10px] text-slate-400 bg-slate-50 px-2 py-1 rounded">{s.enrollmentNumber}</code></td>
                       <td style={{ textAlign: 'center' }}>{attPct != null ? <AttBadge pct={attPct} /> : <span className="text-slate-300">-</span>}</td>
-                      <td style={{ textAlign: 'center', color: '#7c3aed' }}>{s.ia1ObtainedMarks ?? '-'}</td>
-                      <td style={{ textAlign: 'center', color: '#7c3aed' }}>{s.ia2ObtainedMarks ?? '-'}</td>
+                      <td style={{ textAlign: 'center', color: '#0d9488' }}>{s.ia1ObtainedMarks ?? '-'}</td>
+                      <td style={{ textAlign: 'center', color: '#0d9488' }}>{s.ia2ObtainedMarks ?? '-'}</td>
                     </tr>
                   )
                 })}
@@ -732,7 +725,7 @@ function AssignmentsTab({ title, setTitle, desc, setDesc, dueDate, setDueDate, m
               ref={fileRef}
               type="file"
               onChange={e => setPendingFile(e.target.files?.[0] || null)}
-              className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-indigo-600"
+              className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-blue-600"
             />
             {pendingFile && <p className="text-[10px] text-slate-400 mt-1">Selected: {pendingFile.name}</p>}
           </div>
@@ -811,13 +804,13 @@ function AssignmentSubmissions({ assignment, showMsg }) {
 
   return (
     <div className="mt-3">
-      <button onClick={() => setOpen(o => !o)} className="text-xs font-medium text-indigo-600 hover:underline flex items-center gap-1">
+      <button onClick={() => setOpen(o => !o)} className="text-xs font-medium text-blue-600 hover:underline flex items-center gap-1">
         <Users size={12} /> Submissions ({assignment.submissionCount ?? 0}){graded > 0 ? ` - ${graded} graded` : ''}
       </button>
       {open && (
         <div className="mt-3 rounded-xl border border-white/60 bg-white/40 overflow-hidden">
           {loading ? (
-            <div className="p-4"><Spinner color="violet" /></div>
+            <div className="p-4"><Spinner color="teal" /></div>
           ) : rows.length === 0 ? (
             <p className="p-4 text-xs text-slate-400">No submissions yet.</p>
           ) : (
@@ -934,7 +927,7 @@ function MaterialsTab({ title, setTitle, desc, setDesc, type, setType, targetYea
               ref={fileRef}
               type="file"
               onChange={e => setPendingFile(e.target.files?.[0] || null)}
-              className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-indigo-600"
+              className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-blue-600"
             />
             {pendingFile && <p className="text-[10px] text-slate-400 mt-1">Selected: {pendingFile.name}</p>}
           </div>
@@ -992,7 +985,7 @@ function QuestionPapersTab({ sections, examType, setExamType, year, setYear, tar
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={FileText} title="Question Papers" subtitle="Upload question papers. They are published instantly to students in the selected year of your department." accent="violet" image={uiImages.classroom} imageAlt="Classroom lecture" />
+      <PageTitle icon={FileText} title="Question Papers" subtitle="Upload question papers. They are published instantly to students in the selected year of your department." accent="teal" image={uiImages.classroom} imageAlt="Classroom lecture" />
       <div className="glass-card p-6 border border-white/60">
         <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Upload size={14} className="text-blue-500" /> Upload Question Paper</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1026,7 +1019,7 @@ function QuestionPapersTab({ sections, examType, setExamType, year, setYear, tar
             type="file"
             accept=".pdf,.doc,.docx"
             onChange={e => setPendingFile(e.target.files?.[0] || null)}
-            className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-indigo-600"
+            className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-blue-600"
           />
           {pendingFile && <p className="text-[10px] text-slate-400 mt-1">Selected: {pendingFile.name}</p>}
         </div>
@@ -1243,12 +1236,12 @@ function SubjectAssignmentsTab({ courses, semesters, myAssignments, loading, onA
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={BookUser} title="My Subject Assignments" subtitle="Assign a subject, choose a semester and optionally load only a section or particular students." accent="violet"
+      <PageTitle icon={BookUser} title="My Subject Assignments" subtitle="Assign a subject, choose a semester and optionally load only a section or particular students." accent="teal"
         image={uiImages.campus} imageAlt="College campus"
-        actions={<Badge variant="purple">Full Independence</Badge>} />
+        actions={<Badge variant="amber">Full Independence</Badge>} />
 
       <div className="glass-card p-6 border border-white/60">
-        <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={14} className="text-violet-500" /> Assign New Subject</h3>
+        <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={14} className="text-teal-500" /> Assign New Subject</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
           <div>
             <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Course Name</label>
@@ -1300,17 +1293,17 @@ function SubjectAssignmentsTab({ courses, semesters, myAssignments, loading, onA
             {SEMESTER_YEAR_MAP.map(item => (
               <div key={item.year} className={cn(
                 'rounded-lg border px-2.5 py-2 text-center transition-colors',
-                selectedYear === item.year ? 'border-violet-200 bg-violet-50' : 'border-white/70 bg-white/60'
+                selectedYear === item.year ? 'border-teal-200 bg-teal-50' : 'border-white/70 bg-white/60'
               )}>
                 <p className="text-[10px] text-slate-400">{item.semesters}</p>
-                <p className={cn('text-xs font-semibold mt-0.5', selectedYear === item.year ? 'text-violet-700' : 'text-slate-700')}>{targetYearLabel(item.year)}</p>
+                <p className={cn('text-xs font-semibold mt-0.5', selectedYear === item.year ? 'text-teal-700' : 'text-slate-700')}>{targetYearLabel(item.year)}</p>
               </div>
             ))}
           </div>
         </div>
 
         {targetDepartmentId && (
-          <div className="mt-5 rounded-xl border border-violet-100 bg-violet-50/40 p-4">
+          <div className="mt-5 rounded-xl border border-teal-100 bg-teal-50/40 p-4">
             <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
               Load particular students (backlog) - {particularSelected.length} selected
             </p>
@@ -1382,7 +1375,7 @@ function SubjectAssignmentsTab({ courses, semesters, myAssignments, loading, onA
 
       <div className="glass-card p-6 border border-white/60">
         <h3 className="text-sm font-semibold text-slate-800 mb-1 flex items-center gap-2">
-          <Layers size={15} className="text-violet-500" /> Open Elective Subject
+          <Layers size={15} className="text-teal-500" /> Open Elective Subject
         </h3>
         <p className="text-[11px] text-slate-400 mb-5">
           Add an elective and pick students from one or more departments.
@@ -1533,12 +1526,12 @@ function HodClassRepresentativesTab({ showMsg }) {
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={Crown} title="Class Representatives" accent="violet"
+      <PageTitle icon={Crown} title="Class Representatives" accent="teal"
         subtitle="Choose one CR for each year and section in your department." />
 
-      <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-4 flex items-start gap-3">
-        <Crown size={18} className="text-violet-500 mt-0.5 shrink-0" />
-        <p className="text-xs text-violet-800 leading-relaxed">
+      <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 flex items-start gap-3">
+        <Crown size={18} className="text-teal-500 mt-0.5 shrink-0" />
+        <p className="text-xs text-teal-800 leading-relaxed">
           A class can have one CR. Choosing a new CR automatically replaces the previous CR for that year and section.
           The selected student will see the CR badge in their portal.
         </p>
@@ -1555,7 +1548,7 @@ function HodClassRepresentativesTab({ showMsg }) {
         </select>
         <div className="ml-auto flex items-center gap-4 text-xs">
           <span className="text-slate-400">{filtered.length} students</span>
-          <span className="font-semibold text-violet-600">
+          <span className="font-semibold text-teal-600">
             {currentCrs.length > 0 ? `CR: ${currentCrs.map(c => c.name).join(', ')}` : 'No CR selected'}
           </span>
         </div>
@@ -1567,7 +1560,7 @@ function HodClassRepresentativesTab({ showMsg }) {
         <div className="glass-card p-6 border border-red-200 bg-red-50/60 text-sm text-red-600">{error}</div>
       ) : filtered.length === 0 ? (
         <div className="glass-card border border-white/60">
-          <EmptyState icon={Crown} title="No students found" accent="violet"
+          <EmptyState icon={Crown} title="No students found" accent="teal"
             description="Students in your department will appear here once they have a semester and section assigned." />
         </div>
       ) : (
@@ -1583,7 +1576,7 @@ function HodClassRepresentativesTab({ showMsg }) {
                     <td className="text-slate-800 font-medium">{s.name}</td>
                     <td><code className="text-[10px] text-slate-400 bg-slate-50 px-2 py-1 rounded">{s.enrollmentNumber || '-'}</code></td>
                     <td style={{ textAlign: 'center' }}>
-                      {s.isCr ? <Badge variant="purple">CR</Badge> : <span className="text-slate-300">-</span>}
+                      {s.isCr ? <Badge variant="amber">CR</Badge> : <span className="text-slate-300">-</span>}
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       {s.isCr ? (
@@ -1718,22 +1711,22 @@ function HodTimetablesTab({ showMsg }) {
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={CalendarDays} title="Class Timetables" subtitle="As Head of Department, upload the timetable for each section of each year in your department. Students in the matching class see it in their Timetable tab." accent="violet"
+      <PageTitle icon={CalendarDays} title="Class Timetables" subtitle="As Head of Department, upload the timetable for each section of each year in your department. Students in the matching class see it in their Timetable tab." accent="teal"
         image={uiImages.campus} imageAlt="College campus"
-        actions={<Badge variant="purple">HoD Access</Badge>} />
+        actions={<Badge variant="amber">HoD Access</Badge>} />
 
       <input ref={fileRef} type="file" accept=".pdf,application/pdf" className="hidden" onChange={handleFile} />
 
-      <div className="rounded-2xl border border-violet-100 bg-violet-50/60 px-4 py-3 flex items-start gap-3">
-        <CalendarDays size={16} className="text-violet-500 mt-0.5 shrink-0" />
-        <p className="text-xs text-violet-700 leading-relaxed">
+      <div className="rounded-2xl border border-teal-100 bg-teal-50/60 px-4 py-3 flex items-start gap-3">
+        <CalendarDays size={16} className="text-teal-500 mt-0.5 shrink-0" />
+        <p className="text-xs text-teal-700 leading-relaxed">
           Upload a PDF for each section. Re-uploading replaces the previous file. Students only see the timetable for their own department, year and section.
         </p>
       </div>
 
       {error && <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-xs text-red-600">{error}</div>}
       {loading ? (
-        <div className="flex items-center justify-center py-16"><Spinner color="violet" /></div>
+        <div className="flex items-center justify-center py-16"><Spinner color="teal" /></div>
       ) : (
         <div className="space-y-6">
           {years.map(group => (
@@ -1750,7 +1743,7 @@ function HodTimetablesTab({ showMsg }) {
                     <div key={key} className="rounded-2xl border border-white/70 bg-white/70 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-600 shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 shrink-0">
                             <Layers size={15} />
                           </div>
                           <div className="min-w-0">
@@ -1766,8 +1759,8 @@ function HodTimetablesTab({ showMsg }) {
                         </Button>
                         {row.hasFile && (
                           <>
-                            <button onClick={() => openPreview(row)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 hover:underline"><Eye size={12} /> {preview?.id === row.id ? 'Hide' : 'Preview'}</button>
-                            <button onClick={() => downloadRow(row)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 hover:underline"><Download size={12} /> Download</button>
+                            <button onClick={() => openPreview(row)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600 hover:underline"><Eye size={12} /> {preview?.id === row.id ? 'Hide' : 'Preview'}</button>
+                            <button onClick={() => downloadRow(row)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600 hover:underline"><Download size={12} /> Download</button>
                             <button onClick={() => removeRow(row)} className="ml-auto p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors" title="Remove timetable"><Trash2 size={13} /></button>
                           </>
                         )}
@@ -1918,13 +1911,13 @@ function HodResumeApprovalsTab({ showMsg }) {
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={ShieldCheck} title="Resume Approvals" accent="violet"
+      <PageTitle icon={ShieldCheck} title="Resume Approvals" accent="teal"
         subtitle="Review resumes uploaded by faculty members of your department." />
       {loading ? (
-        <div className="flex items-center justify-center py-16"><Spinner color="violet" /></div>
+        <div className="flex items-center justify-center py-16"><Spinner color="teal" /></div>
       ) : items.length === 0 ? (
         <div className="glass-card p-12 border border-white/60">
-          <EmptyState icon={ShieldCheck} title="No resumes pending" accent="violet" description="Faculty uploads will appear here for your review." />
+          <EmptyState icon={ShieldCheck} title="No resumes pending" accent="teal" description="Faculty uploads will appear here for your review." />
         </div>
       ) : (
         <div className="space-y-3">
@@ -2743,8 +2736,8 @@ export default function FacultyDashboard() {
         case 'classRepresentatives': return <HodClassRepresentativesTab showMsg={showMsg} />
         case 'hodTimetables': return <HodTimetablesTab showMsg={showMsg} />
         case 'notices': return <NoticesTab title={noticeTitle} setTitle={setNoticeTitle} message={noticeMessage} setMessage={setNoticeMessage} type={noticeType} setType={setNoticeType} targetYear={noticeTargetYear} setTargetYear={setNoticeTargetYear} departmentName={facultyDepartmentName} onSubmit={handleDraftNotice} sentNotices={sentNotices} loading={loading} inbox={notifications} />
-        case 'settings': return <SettingsTab showMsg={showMsg} accent="violet" />
-        case 'help': return <HelpTab accent="violet" />
+        case 'settings': return <SettingsTab showMsg={showMsg} accent="teal" />
+        case 'help': return <HelpTab accent="teal" />
         case 'resumeApprovals': return <HodResumeApprovalsTab showMsg={showMsg} />
         case 'graduatedStudents': return <GraduatedStudentsTab endpoint="/api/faculty/hod/graduated-students" title="Department Graduates" />
         case 'newsletters': return <FacultyNewslettersTab showMsg={showMsg} isHod={careerProfile?.isHod} onDownload={handleDownload} />
@@ -2783,11 +2776,11 @@ export default function FacultyDashboard() {
       <PortalSidebar
         collapsed={collapsed} onToggle={() => setCollapsed(c => !c)}
         navSections={navSections} activeTab={sidebarActive} onTabChange={handleSidebarNav}
-        accent="violet" portalLabel="Faculty Portal"
+        accent="teal" portalLabel="Faculty Portal"
         note={sections.length > 0 ? `${sections.length} sections - ${totalStudents} students assigned` : 'No sections assigned yet'}
       />
       <PortalTopbar
-        sidebarWidth={sidebarWidth} accent="violet"
+        sidebarWidth={sidebarWidth} accent="teal"
         user={{
           name: careerProfile?.name || 'Faculty',
           role: careerProfile?.departmentName
