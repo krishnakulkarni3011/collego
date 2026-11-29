@@ -124,7 +124,6 @@ export default function Login() {
   return (
     <div className="min-h-screen relative flex items-center justify-center overflow-hidden px-4 py-10">
       <div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url(${heroBanner})` }} />
-      <div className="absolute inset-0 bg-white/40 backdrop-blur-[2px]" />
 
       {/* Centered sign-in */}
       <main className="relative z-10 w-full flex justify-center">
@@ -133,7 +132,7 @@ export default function Login() {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.5 }}
-            className="login-card relative rounded-[2rem] overflow-hidden bg-white border border-white/60 shadow-2xl shadow-slate-900/5 backdrop-blur-md"
+            className="login-card relative rounded-[2rem] overflow-hidden bg-white border border-white/60 shadow-2xl shadow-slate-900/5"
           >
             <div className="h-1 bg-slate-100">
               <motion.div
