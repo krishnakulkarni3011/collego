@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarDays, RefreshCw, Trash2, Upload } from 'lucide-react'
+import { CalendarBlank as CalendarDays, ArrowsClockwise as RefreshCw, Trash as Trash2, Upload } from '@phosphor-icons/react'
 import { PageTitle, Panel, EmptyState } from './PortalUI'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -103,11 +103,11 @@ export function AdminEventsTab({ showMsg }) {
         </form>
       </div>
 
-      <Panel title="Published Events" icon={CalendarDays} accent="violet">
+      <Panel title="Published Events" icon={CalendarDays} accent="teal">
         {loading ? (
           <div className="flex items-center justify-center py-10"><span className="text-xs text-slate-400">Loading events...</span></div>
         ) : events.length === 0 ? (
-          <EmptyState icon={CalendarDays} title="No events published" accent="violet" description="Publish an event above to show it on all dashboards." />
+          <EmptyState icon={CalendarDays} title="No events published" accent="teal" description="Publish an event above to show it on all dashboards." />
         ) : (
           <div className="space-y-3">
             {events.map(event => (

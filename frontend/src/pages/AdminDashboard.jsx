@@ -1,17 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  LayoutDashboard, Users, BookOpen, ClipboardCheck,
-  Award, DollarSign, Building2, Library, Sparkles,
-  BarChart3, Settings, HelpCircle, Plus, GraduationCap,
-  Megaphone, FileText, CheckCircle2,
-  Clock, MapPin, Activity, BookMarked, Briefcase, X,
-  RefreshCw, Upload, Edit, Power, Filter, Trophy,
-  TrendingUp, XCircle, Wallet, Home, Landmark, Download,
-  UsersRound, CalendarDays, ScrollText, Layers, ChevronRight, ArrowLeft, Send,
-  Paperclip, Eye,
-} from 'lucide-react'
+import { SquaresFour as LayoutDashboard, Users, BookOpen, Clipboard as ClipboardCheck, Medal as Award, CurrencyDollar as DollarSign, Buildings as Building2, Books as Library, Sparkle as Sparkles, ChartBar as BarChart3, Gear as Settings, Question as HelpCircle, Plus, GraduationCap, Megaphone, FileText, CheckCircle as CheckCircle2, Clock, MapPin, Pulse as Activity, BookmarkSimple as BookMarked, Briefcase, X, ArrowsClockwise as RefreshCw, Upload, PencilSimple as Edit, Power, Funnel as Filter, Trophy, TrendUp as TrendingUp, XCircle, Wallet, House as Home, Bank as Landmark, Download, UsersThree as UsersRound, CalendarBlank as CalendarDays, Scroll as ScrollText, Stack as Layers, CaretRight as ChevronRight, ArrowLeft, PaperPlaneTilt as Send, Paperclip, Eye } from '@phosphor-icons/react'
 import {
   BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer,
@@ -42,16 +32,16 @@ import { timeAgo } from '../lib/time'
 const fmtNum = (n, dp = 1) => (n == null ? '-' : Number(n).toFixed(dp))
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'
 
-const PIE_COLORS = ['#4f46e5', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6']
-const RANK_COLORS = ['#f59e0b', '#94a3b8', '#cd7f32', '#6366f1', '#6366f1']
+const PIE_COLORS = ['#2563eb', '#0d9488', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6']
+const RANK_COLORS = ['#f59e0b', '#94a3b8', '#cd7f32', '#0ea5e9', '#0ea5e9']
 const NOTICE_TYPES = {
   ACADEMIC: { variant: 'info', label: 'Academic' },
-  PLACEMENT: { variant: 'purple', label: 'Placement' },
+  PLACEMENT: { variant: 'amber', label: 'Placement' },
   EXAM: { variant: 'destructive', label: 'Exam' },
   FEE: { variant: 'warning', label: 'Fee' },
   GENERAL: { variant: 'secondary', label: 'General' },
 }
-const EVENT_COLORS = { Placement: '#10b981', Academic: '#6366f1', Exam: '#ef4444', Event: '#f59e0b' }
+const EVENT_COLORS = { Placement: '#10b981', Academic: '#0ea5e9', Exam: '#ef4444', Event: '#f59e0b' }
 
 const NAV_SECTIONS = [
   { items: [{ id: 'overview', label: 'Dashboard', icon: LayoutDashboard }] },
@@ -100,12 +90,12 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
 
   const quickActions = [
     { icon: GraduationCap, label: 'Manage Students', tab: 'academics', accent: 'blue', grad: 'from-blue-500 to-cyan-500' },
-    { icon: Users, label: 'Manage Faculty', tab: 'academics', accent: 'violet', grad: 'from-violet-500 to-fuchsia-500' },
+    { icon: Users, label: 'Manage Faculty', tab: 'academics', accent: 'teal', grad: 'from-teal-500 to-orange-500' },
     { icon: Megaphone, label: 'Create Notice', tab: 'announcements', accent: 'amber', grad: 'from-amber-500 to-orange-500' },
-    { icon: BarChart3, label: 'Generate Report', tab: 'reports', accent: 'indigo', grad: 'from-indigo-500 to-blue-500' },
+    { icon: BarChart3, label: 'Generate Report', tab: 'reports', accent: 'blue', grad: 'from-blue-500 to-blue-500' },
     { icon: BookOpen, label: 'Manage Courses', tab: 'academics', accent: 'emerald', grad: 'from-emerald-500 to-teal-500' },
     { icon: ClipboardCheck, label: 'Broadcast', tab: 'broadcasts', accent: 'emerald', grad: 'from-emerald-500 to-teal-500' },
-    { icon: BookMarked, label: 'Upload Marks', tab: 'examinations', accent: 'violet', grad: 'from-violet-500 to-fuchsia-500' },
+    { icon: BookMarked, label: 'Upload Marks', tab: 'examinations', accent: 'teal', grad: 'from-teal-500 to-orange-500' },
     { icon: Briefcase, label: 'Placement Records', tab: 'placements', accent: 'amber', grad: 'from-amber-500 to-orange-500' },
   ]
 
@@ -116,14 +106,14 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
         name="Admin"
         subtitle="Here's what's happening across your college today."
         quote="Education transforms ideas into reality"
-        accent="indigo"
+        accent="blue"
       />
 
       {/* Stat cards row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard index={0} label="Total Students" value={overview?.totalStudents ?? 0} icon={GraduationCap} accent="blue"
           sub={`across ${overview?.totalDepartments ?? 0} departments`} onClick={() => onTabChange('academics')} glow />
-        <StatCard index={1} label="Faculty Members" value={overview?.totalFaculty ?? 0} icon={UsersRound} accent="violet"
+        <StatCard index={1} label="Faculty Members" value={overview?.totalFaculty ?? 0} icon={UsersRound} accent="teal"
           sub={`${overview?.totalSections ?? 0} sections running`} onClick={() => onTabChange('academics')} glow />
         <StatCard index={2} label="Average Attendance" value={overview?.overallAverageAttendance ?? 0} decimals={1} suffix="%" icon={ClipboardCheck} accent="emerald"
           sub="college-wide average" glow />
@@ -133,9 +123,9 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
 
       {/* Charts row */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <Panel title="Student Distribution" icon={Activity} accent="violet" className="xl:col-span-3">
+        <Panel title="Student Distribution" icon={Activity} accent="teal" className="xl:col-span-3">
           {deptDistribution.length === 0 ? (
-            <EmptyState icon={Activity} title="No students yet" description="Department distribution will appear here." accent="violet" />
+            <EmptyState icon={Activity} title="No students yet" description="Department distribution will appear here." accent="teal" />
           ) : (
             <>
               <div className="relative">
@@ -170,7 +160,7 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
       {/* Notices / performers / quick actions */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <Panel title="Recent Notices" icon={Megaphone} accent="amber" className="xl:col-span-12"
-          action={<button onClick={() => onTabChange('announcements')} className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50/50 hover:bg-indigo-100 px-2 py-1 rounded-lg transition-colors">View All</button>}
+          action={<button onClick={() => onTabChange('announcements')} className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50/50 hover:bg-blue-100 px-2 py-1 rounded-lg transition-colors">View All</button>}
         >
           {recentNotices.length === 0 ? (
             <EmptyState icon={Megaphone} title="No notices yet" description="Notices broadcast to students will appear here." accent="amber" />
@@ -200,7 +190,7 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
 
         </div>
 
-      <EventBox accent="indigo" />
+      <EventBox accent="blue" />
 
       <ImageStrip
         title="Campus at a Glance"
@@ -285,11 +275,11 @@ function DirectoryTab({
                 `/api/admin/export/${fixedRole === 'FACULTY' ? 'faculty' : 'students'}`,
                 `${fixedRole === 'FACULTY' ? 'faculty' : 'students'}.csv`
               ).catch(() => {})}
-              className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 transition-colors backdrop-blur-sm"
+              className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors backdrop-blur-sm"
             >
               <Download size={14} /> Export CSV
             </button>
-            <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 transition-colors backdrop-blur-sm">
+            <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors backdrop-blur-sm">
               <Upload size={14} />
               <span>Import CSV</span>
               <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport(e.target.files[0])} className="hidden" />
@@ -320,7 +310,7 @@ function DirectoryTab({
           initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
           className="glass-card p-6 border border-white/60"
         >
-          <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={15} className="text-indigo-500" /> Create New User</h3>
+          <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={15} className="text-blue-500" /> Create New User</h3>
           <form onSubmit={submitCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {['firstName', 'lastName', 'email', 'password'].map(field => (
               <div key={field}>
@@ -347,8 +337,8 @@ function DirectoryTab({
               </select>
             </div>
             {form.role === 'FACULTY' && (
-              <label className="col-span-full flex items-start gap-3 rounded-xl border border-violet-100 bg-violet-50/60 px-4 py-3 cursor-pointer">
-                <input type="checkbox" checked={Boolean(form.isHod)} onChange={e => setForm({ ...form, isHod: e.target.checked })} className="mt-0.5 h-4 w-4 accent-violet-600" />
+              <label className="col-span-full flex items-start gap-3 rounded-xl border border-teal-100 bg-teal-50/60 px-4 py-3 cursor-pointer">
+                <input type="checkbox" checked={Boolean(form.isHod)} onChange={e => setForm({ ...form, isHod: e.target.checked })} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <span className="block text-sm font-semibold text-slate-800">Head of Department (HoD)</span>
                   <span className="block text-[11px] text-slate-500 mt-0.5">Only one HoD per department. Assigning a new HoD replaces the current one.</span>
@@ -365,8 +355,8 @@ function DirectoryTab({
       )}
 
       {editing && (
-        <div className="glass-card p-6 border border-violet-100/50 bg-violet-50/30">
-          <h3 className="text-sm font-semibold text-violet-700 mb-4 flex items-center gap-2"><Edit size={14} className="text-violet-500" /> Edit {editing.firstName} {editing.lastName}</h3>
+        <div className="glass-card p-6 border border-teal-100/50 bg-teal-50/30">
+          <h3 className="text-sm font-semibold text-teal-700 mb-4 flex items-center gap-2"><Edit size={14} className="text-teal-500" /> Edit {editing.firstName} {editing.lastName}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <input value={editForm.firstName} onChange={e => setEditForm({ ...editForm, firstName: e.target.value })} placeholder="First name" className="collego-input" />
             <input value={editForm.lastName} onChange={e => setEditForm({ ...editForm, lastName: e.target.value })} placeholder="Last name" className="collego-input" />
@@ -388,7 +378,7 @@ function DirectoryTab({
               onClick={() => setRoleFilter(r)}
               className={cn(
                 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all border',
-                roleFilter === r ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-500/20' : 'bg-white text-slate-500 border-white/60 hover:border-indigo-300 hover:bg-indigo-50 hover:text-slate-800'
+                roleFilter === r ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/20' : 'bg-white text-slate-500 border-white/60 hover:border-blue-300 hover:bg-blue-50 hover:text-slate-800'
               )}
             >
               {r === 'ALL' ? 'All' : r.charAt(0) + r.slice(1).toLowerCase()}
@@ -426,7 +416,7 @@ function DirectoryTab({
                 <tr key={u.id} className="hover:bg-white/30 transition-colors">
                   <td>
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow-sm shadow-indigo-500/20">
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-teal-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow-sm shadow-blue-500/20">
                         {u.firstName?.[0]}{u.lastName?.[0]}
                       </div>
                       <span className="font-medium text-slate-800">{u.firstName} {u.lastName}</span>
@@ -434,7 +424,7 @@ function DirectoryTab({
                   </td>
                   <td className="text-slate-500">{u.email}</td>
                   <td style={{ textAlign: 'center' }}>
-                    <Badge variant={u.role === 'ADMIN' ? 'destructive' : u.role === 'FACULTY' ? 'purple' : 'info'}>{u.role}</Badge>
+                    <Badge variant={u.role === 'ADMIN' ? 'destructive' : u.role === 'FACULTY' ? 'amber' : 'info'}>{u.role}</Badge>
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     <Badge variant={u.active ? 'success' : 'secondary'}>{u.active ? 'Active' : 'Inactive'}</Badge>
@@ -443,7 +433,7 @@ function DirectoryTab({
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => { setEditing(u); setEditForm({ firstName: u.firstName, lastName: u.lastName, email: u.email }) }}
-                        className="p-2.5 rounded-xl hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit"
+                        className="p-2.5 rounded-xl hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors" title="Edit"
                       >
                         <Edit size={14} />
                       </button>
@@ -513,7 +503,7 @@ function AcademicsTab({
 
   const stats = [
     { label: 'Departments', value: overview?.totalDepartments ?? departmentList.length, icon: Layers, accent: 'blue', grad: 'from-blue-500 to-cyan-500' },
-    { label: 'Courses', value: overview?.totalCourses ?? 0, icon: BookOpen, accent: 'violet', grad: 'from-violet-500 to-fuchsia-500' },
+    { label: 'Courses', value: overview?.totalCourses ?? 0, icon: BookOpen, accent: 'teal', grad: 'from-teal-500 to-orange-500' },
     { label: 'Sections', value: overview?.totalSections ?? 0, icon: UsersRound, accent: 'emerald', grad: 'from-emerald-500 to-teal-500' },
     { label: 'Enrollments', value: overview?.totalEnrollments ?? 0, icon: ScrollText, accent: 'amber', grad: 'from-amber-500 to-orange-500' },
   ]
@@ -597,15 +587,15 @@ function AcademicsTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
           {departmentList.map(d => (
             <button key={d.departmentId} onClick={() => openDepartment(d)}
-              className="flex items-center gap-3 p-4 rounded-2xl border border-white/60 bg-white/70 backdrop-blur-sm hover:bg-white hover:border-indigo-200 hover:-translate-y-0.5 transition-all text-left group">
-              <div className="w-11 h-11 rounded-xl bg-white border border-white/60 flex items-center justify-center font-bold text-xs text-indigo-600 shrink-0 shadow-sm">
+              className="flex items-center gap-3 p-4 rounded-2xl border border-white/60 bg-white/70 backdrop-blur-sm hover:bg-white hover:border-blue-200 hover:-translate-y-0.5 transition-all text-left group">
+              <div className="w-11 h-11 rounded-xl bg-white border border-white/60 flex items-center justify-center font-bold text-xs text-blue-600 shrink-0 shadow-sm">
                 {d.departmentCode}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-800 truncate">{d.departmentName}</p>
                 <p className="text-[11px] text-slate-400">{d.totalStudents} students - {d.totalFaculty} faculty</p>
               </div>
-              <ChevronRight size={16} className="text-slate-300 group-hover:text-indigo-500 transition-colors" />
+              <ChevronRight size={16} className="text-slate-300 group-hover:text-blue-500 transition-colors" />
             </button>
           ))}
           {departmentList.length === 0 && <EmptyState icon={Building2} title="No departments" accent="blue" />}
@@ -614,7 +604,7 @@ function AcademicsTab({
 
       {showDeptCreate && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-6 border border-white/60">
-          <h3 className="text-sm font-semibold text-slate-800 mb-4 flex items-center gap-2"><Plus size={15} className="text-indigo-500" /> Add New Department</h3>
+          <h3 className="text-sm font-semibold text-slate-800 mb-4 flex items-center gap-2"><Plus size={15} className="text-blue-500" /> Add New Department</h3>
           <form onSubmit={async (e) => {
             e.preventDefault()
             if (!deptForm.name.trim() || !deptForm.code.trim()) return
@@ -636,7 +626,7 @@ function AcademicsTab({
       )}
 
       <div className="glass-card p-5 border border-white/60">
-        <h3 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2"><CalendarDays size={14} className="text-violet-500" /> Semesters</h3>
+        <h3 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2"><CalendarDays size={14} className="text-teal-500" /> Semesters</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
           {(semesters || []).map(s => (
             <div key={s.id} className="flex items-center justify-between p-3 rounded-xl border border-white/60 bg-white/70">
@@ -667,13 +657,13 @@ function AcademicsTab({
           <p className="text-xs font-semibold text-emerald-600 mt-5 flex items-center gap-1">{selectedDept.totalStudents || departmentStudents.length} students <ChevronRight size={13} /></p>
         </button>
         <button onClick={() => setMode('faculty')}
-          className="glass-card p-8 border border-white/60 text-left hover:-translate-y-1 hover:border-violet-200 transition-all group">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center text-white shadow-lg shadow-violet-500/20 mb-5">
+          className="glass-card p-8 border border-white/60 text-left hover:-translate-y-1 hover:border-teal-200 transition-all group">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-orange-600 flex items-center justify-center text-white shadow-lg shadow-teal-500/20 mb-5">
             <Users size={24} />
           </div>
           <h3 className="text-lg font-bold text-slate-900">Faculty</h3>
           <p className="text-sm text-slate-500 mt-2">Manage department faculty and approve their career-profile resumes.</p>
-          <p className="text-xs font-semibold text-violet-600 mt-5 flex items-center gap-1">{selectedDept.totalFaculty || departmentFaculty.length} faculty <ChevronRight size={13} /></p>
+          <p className="text-xs font-semibold text-teal-600 mt-5 flex items-center gap-1">{selectedDept.totalFaculty || departmentFaculty.length} faculty <ChevronRight size={13} /></p>
         </button>
       </div>
     </>
@@ -681,7 +671,7 @@ function AcademicsTab({
 
   const renderCreateForm = () => (
     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-6 border border-white/60">
-      <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={15} className="text-indigo-500" /> Add {mode === 'faculty' ? 'Faculty' : `${YEAR_OPTIONS.find(y => y.value === Number(year))?.label || ''} Student`}</h3>
+      <h3 className="text-sm font-semibold text-slate-800 mb-5 flex items-center gap-2"><Plus size={15} className="text-blue-500" /> Add {mode === 'faculty' ? 'Faculty' : `${YEAR_OPTIONS.find(y => y.value === Number(year))?.label || ''} Student`}</h3>
       <form onSubmit={submitCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div><label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">First Name</label><input value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })} className="collego-input" required /></div>
         <div><label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Last Name</label><input value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })} className="collego-input" required /></div>
@@ -691,8 +681,8 @@ function AcademicsTab({
           <>
             <div><label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Employee ID</label><input value={form.employeeId} onChange={e => setForm({ ...form, employeeId: e.target.value })} className="collego-input" /></div>
             <div><label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Designation</label><input value={form.designation} onChange={e => setForm({ ...form, designation: e.target.value })} placeholder="e.g., Assistant Professor" className="collego-input" /></div>
-            <label className="col-span-full flex items-start gap-3 rounded-xl border border-violet-100 bg-violet-50/60 px-4 py-3 cursor-pointer">
-              <input type="checkbox" checked={Boolean(form.isHod)} onChange={e => setForm({ ...form, isHod: e.target.checked })} className="mt-0.5 h-4 w-4 accent-violet-600" />
+            <label className="col-span-full flex items-start gap-3 rounded-xl border border-teal-100 bg-teal-50/60 px-4 py-3 cursor-pointer">
+              <input type="checkbox" checked={Boolean(form.isHod)} onChange={e => setForm({ ...form, isHod: e.target.checked })} className="mt-0.5 h-4 w-4 accent-teal-600" />
               <span>
                 <span className="block text-sm font-semibold text-slate-800">Head of Department (HoD)</span>
                 <span className="block text-[11px] text-slate-500 mt-0.5">Only one faculty member can be HoD per department. Assigning a new HoD automatically replaces the current one.</span>
@@ -714,8 +704,8 @@ function AcademicsTab({
   )
 
   const renderEditForm = () => (
-    <div className="glass-card p-6 border border-violet-100/50 bg-violet-50/30">
-      <h3 className="text-sm font-semibold text-violet-700 mb-4 flex items-center gap-2"><Edit size={14} className="text-violet-500" /> Edit {editing.firstName} {editing.lastName}</h3>
+    <div className="glass-card p-6 border border-teal-100/50 bg-teal-50/30">
+      <h3 className="text-sm font-semibold text-teal-700 mb-4 flex items-center gap-2"><Edit size={14} className="text-teal-500" /> Edit {editing.firstName} {editing.lastName}</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <input value={editForm.firstName} onChange={e => setEditForm({ ...editForm, firstName: e.target.value })} placeholder="First name" className="collego-input" />
         <input value={editForm.lastName} onChange={e => setEditForm({ ...editForm, lastName: e.target.value })} placeholder="Last name" className="collego-input" />
@@ -724,8 +714,8 @@ function AcademicsTab({
           <>
             <input value={editForm.employeeId} onChange={e => setEditForm({ ...editForm, employeeId: e.target.value })} placeholder="Employee ID" className="collego-input" />
             <input value={editForm.designation} onChange={e => setEditForm({ ...editForm, designation: e.target.value })} placeholder="Designation" className="collego-input" />
-            <label className="col-span-full flex items-center gap-3 rounded-xl border border-violet-100 bg-violet-50/60 px-4 py-3 cursor-pointer">
-              <input type="checkbox" checked={Boolean(editForm.isHod)} onChange={e => setEditForm({ ...editForm, isHod: e.target.checked })} className="h-4 w-4 accent-violet-600" />
+            <label className="col-span-full flex items-center gap-3 rounded-xl border border-teal-100 bg-teal-50/60 px-4 py-3 cursor-pointer">
+              <input type="checkbox" checked={Boolean(editForm.isHod)} onChange={e => setEditForm({ ...editForm, isHod: e.target.checked })} className="h-4 w-4 accent-teal-600" />
               <span className="text-xs text-slate-600"><span className="font-semibold text-slate-800">Head of Department</span> - can upload class timetables for every section of every year in this department.</span>
             </label>
           </>
@@ -752,7 +742,7 @@ function AcademicsTab({
       <PageTitle icon={Users} title={`${selectedDept.departmentName} Faculty`} subtitle="Add, edit or remove faculty and review career-profile resumes."
         image={uiImages.classroom} imageAlt="Classroom lecture"
         actions={<>
-          <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+          <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
             <Upload size={14} /> Import CSV
             <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0])} className="hidden" />
           </label>
@@ -769,11 +759,11 @@ function AcademicsTab({
                 <tr key={u.id} className="hover:bg-white/30 transition-colors">
                   <td>
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0">{u.firstName?.[0]}{u.lastName?.[0]}</div>
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-orange-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0">{u.firstName?.[0]}{u.lastName?.[0]}</div>
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="font-medium text-slate-800">{u.firstName} {u.lastName}</p>
-                          {u.isHod && <Badge variant="purple" className="text-[9px] px-1.5 py-0">HoD</Badge>}
+                          {u.isHod && <Badge variant="amber" className="text-[9px] px-1.5 py-0">HoD</Badge>}
                         </div>
                         <p className="text-[11px] text-slate-400">{u.email}</p>
                       </div>
@@ -810,7 +800,7 @@ function AcademicsTab({
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     <div className="flex items-center justify-center gap-2">
-                      <button onClick={() => startEdit(u)} className="p-2.5 rounded-xl hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit"><Edit size={14} /></button>
+                      <button onClick={() => startEdit(u)} className="p-2.5 rounded-xl hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors" title="Edit"><Edit size={14} /></button>
                       <button onClick={() => onToggleActive(u)} className="p-2.5 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors" title="Remove faculty"><Power size={14} /></button>
                     </div>
                   </td>
@@ -829,7 +819,7 @@ function AcademicsTab({
       <PageTitle icon={GraduationCap} title={`${selectedDept.departmentName} Students`} subtitle="Choose a year and manage the students enrolled in it."
         image={uiImages.studentServices} imageAlt="Student services desk"
         actions={<>
-          <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+          <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
             <Upload size={14} /> Import CSV
             <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0])} className="hidden" />
           </label>
@@ -864,7 +854,7 @@ function AcademicsTab({
                   <td style={{ textAlign: 'center' }}><Badge variant="info">{u.section || '-'}</Badge></td>
                   <td style={{ textAlign: 'center' }}>
                     <div className="flex items-center justify-center gap-2">
-                      <button onClick={() => startEdit(u)} className="p-2.5 rounded-xl hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition-colors" title="Edit"><Edit size={14} /></button>
+                      <button onClick={() => startEdit(u)} className="p-2.5 rounded-xl hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors" title="Edit"><Edit size={14} /></button>
                       <button onClick={() => onToggleActive(u)} className="p-2.5 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors" title="Remove student"><Power size={14} /></button>
                     </div>
                   </td>
@@ -882,9 +872,9 @@ function AcademicsTab({
     <div className="space-y-6">
       {selectedDept && (
         <div className="flex items-center gap-2 text-xs text-slate-400">
-          <button onClick={goBack} className="inline-flex items-center gap-1 hover:text-indigo-600 transition-colors"><ArrowLeft size={13} /> Back</button>
+          <button onClick={goBack} className="inline-flex items-center gap-1 hover:text-blue-600 transition-colors"><ArrowLeft size={13} /> Back</button>
           <span>/</span>
-          <button onClick={() => { setMode(null); setShowCreate(false); setEditing(null) }} className="hover:text-indigo-600 transition-colors">Academics</button>
+          <button onClick={() => { setMode(null); setShowCreate(false); setEditing(null) }} className="hover:text-blue-600 transition-colors">Academics</button>
           <span>/</span>
           <span className="text-slate-600 font-medium">{selectedDept.departmentName}</span>
           {mode && <><span>/</span><span className="text-slate-600 font-medium capitalize">{mode}</span></>}
@@ -1061,7 +1051,7 @@ function BroadcastCenterTab({ broadcasts = [], users = [], departments = [], onS
         </div>
 
         <div className="xl:col-span-2">
-          <Panel title="Sent messages" icon={Megaphone} accent="indigo">
+          <Panel title="Sent messages" icon={Megaphone} accent="blue">
             <div className="space-y-3 max-h-[560px] overflow-y-auto pr-1">
               {(broadcasts || []).map(b => {
                 const cfg = NOTICE_TYPES[b.type] || NOTICE_TYPES.GENERAL
@@ -1090,7 +1080,7 @@ function BroadcastCenterTab({ broadcasts = [], users = [], departments = [], onS
                 )
               })}
               {(!broadcasts || broadcasts.length === 0) && (
-                <EmptyState icon={Megaphone} title="Nothing sent yet" accent="indigo" description="Messages you send will be listed here with their audience." />
+                <EmptyState icon={Megaphone} title="Nothing sent yet" accent="blue" description="Messages you send will be listed here with their audience." />
               )}
             </div>
           </Panel>
@@ -1159,7 +1149,7 @@ function PlacementsTab({ placementStats, notices = [], departments = [], users =
         <StatCard index={0} label="Students Placed" value={s?.studentsPlaced ?? 0} icon={Trophy} accent="emerald" glow />
         <StatCard index={1} label="Offers Extended" value={s?.totalOffersExtended ?? 0} icon={Award} accent="amber" glow />
         <StatCard index={2} label="Upcoming Drives" value={upcoming.length} icon={CalendarDays} accent="blue" glow />
-        <StatCard index={3} label="Placement Rate" value={s?.placementRate ?? 0} decimals={1} suffix="%" icon={TrendingUp} accent="violet" glow />
+        <StatCard index={3} label="Placement Rate" value={s?.placementRate ?? 0} decimals={1} suffix="%" icon={TrendingUp} accent="teal" glow />
       </div>
 
       {showCreate && (
@@ -1218,7 +1208,7 @@ function PlacementsTab({ placementStats, notices = [], departments = [], users =
                   <div>
                     {n.hasAttachment ? (
                       <button onClick={() => downloadFile(`/api/placement/notices/${n.id}/attachment`, n.attachmentName || 'placement-drive.pdf').catch(() => {})}
-                        className="text-[11px] text-indigo-600 hover:underline inline-flex items-center gap-1"><Download size={12} /> {n.attachmentName || 'Attachment'}</button>
+                        className="text-[11px] text-blue-600 hover:underline inline-flex items-center gap-1"><Download size={12} /> {n.attachmentName || 'Attachment'}</button>
                     ) : <span className="text-[10px] text-slate-400">No attachment</span>}
                   </div>
                   <Button variant="outline" size="sm" onClick={() => onDeactivatePlacement(n.id)}><X size={12} /> Remove</Button>
@@ -1230,8 +1220,8 @@ function PlacementsTab({ placementStats, notices = [], departments = [], users =
       </Panel>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <Panel title="Department Placements" icon={Layers} accent="indigo">
-          {deptData.length === 0 ? <EmptyState icon={Briefcase} title="No placement data" accent="indigo" /> : (
+        <Panel title="Department Placements" icon={Layers} accent="blue">
+          {deptData.length === 0 ? <EmptyState icon={Briefcase} title="No placement data" accent="blue" /> : (
             <div className="overflow-x-auto">
               <table className="collego-table">
                 <thead><tr><th>Department</th><th style={{ textAlign: 'center' }}>Students</th><th style={{ textAlign: 'center' }}>Applied</th><th style={{ textAlign: 'center' }}>Placed</th><th style={{ textAlign: 'center' }}>Rate</th></tr></thead>
@@ -1295,7 +1285,7 @@ function ReportsTab({ deptReports, subjectReports, departments = [] }) {
             <div className="flex bg-white border border-white/60 rounded-2xl p-1 backdrop-blur-sm">
               {[['department', 'Departments'], ['subject', 'Subjects']].map(([id, label]) => (
                 <button key={id} onClick={() => setView(id)}
-                  className={cn('px-4 py-2 rounded-xl text-xs font-medium transition-all', view === id ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50')}>
+                  className={cn('px-4 py-2 rounded-xl text-xs font-medium transition-all', view === id ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50')}>
                   {label}
                 </button>
               ))}
@@ -1308,7 +1298,7 @@ function ReportsTab({ deptReports, subjectReports, departments = [] }) {
         <div className="flex flex-col lg:flex-row lg:items-end gap-4">
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
-              <Users size={15} className="text-indigo-600" /> Student details by department & year
+              <Users size={15} className="text-blue-600" /> Student details by department & year
             </h3>
             <p className="text-xs text-slate-500 mt-1">
               Download enrollment number, name, email, phone, department, semester, year, section and CR status.
@@ -1420,10 +1410,10 @@ function NoticesTab({ broadcasts = [], insights }) {
             {notices.length === 0 && <EmptyState icon={Megaphone} title="No notices sent yet" accent="amber" description="Use the Broadcast Center to message students or faculty." />}
           </div>
         </Panel>
-        <Panel title="Upcoming Events" icon={CalendarDays} accent="indigo">
+        <Panel title="Upcoming Events" icon={CalendarDays} accent="blue">
           <div className="space-y-3">
             {events.map(ev => {
-              const color = EVENT_COLORS[ev.category] || '#6366f1'
+              const color = EVENT_COLORS[ev.category] || '#0ea5e9'
               const date = ev.date ? new Date(ev.date) : null
               return (
                 <div key={ev.id} className="flex items-center gap-3.5 p-3.5 rounded-xl border border-white/60 bg-white/70 backdrop-blur-sm hover:bg-white transition-colors">
@@ -1438,7 +1428,7 @@ function NoticesTab({ broadcasts = [], insights }) {
                 </div>
               )
             })}
-            {events.length === 0 && <EmptyState icon={CalendarDays} title="No upcoming events" accent="indigo" />}
+            {events.length === 0 && <EmptyState icon={CalendarDays} title="No upcoming events" accent="blue" />}
           </div>
         </Panel>
       </div>
@@ -1447,16 +1437,16 @@ function NoticesTab({ broadcasts = [], insights }) {
 }
 
 const COMING_SOON = {
-  hostel: { title: 'Hostel & Facilities', icon: Home, accent: 'violet', copy: 'Hostel allocation, room availability, facility bookings and complaint tracking.' },
+  hostel: { title: 'Hostel & Facilities', icon: Home, accent: 'teal', copy: 'Hostel allocation, room availability, facility bookings and complaint tracking.' },
   library: { title: 'Library', icon: Landmark, accent: 'blue', copy: 'Book catalogue, issue and return workflow, fines and resource reservations.' },
-  aiAssistant: { title: 'AI Assistant', icon: Sparkles, accent: 'violet', copy: 'AI-powered insights, risk detection, smart search and automated decision support are available across portals.' },
-  settings: { title: 'System Settings', icon: Settings, accent: 'indigo', copy: 'Configure roles, permissions, academic sessions, notifications and system preferences.' },
+  aiAssistant: { title: 'AI Assistant', icon: Sparkles, accent: 'teal', copy: 'AI-powered insights, risk detection, smart search and automated decision support are available across portals.' },
+  settings: { title: 'System Settings', icon: Settings, accent: 'blue', copy: 'Configure roles, permissions, academic sessions, notifications and system preferences.' },
   help: { title: 'Help & Support', icon: HelpCircle, accent: 'emerald', copy: 'Documentation, FAQs and support contacts for administrators and staff.' },
 }
 
 function ComingSoonTab({ id }) {
   const cfg = COMING_SOON[id] || COMING_SOON.settings
-  const a = ACCENTS[cfg.accent] || ACCENTS.indigo
+  const a = ACCENTS[cfg.accent] || ACCENTS.blue
   return (
     <div className="space-y-6">
       <PageTitle icon={cfg.icon} title={cfg.title} subtitle="Planned module" />
@@ -1706,8 +1696,8 @@ export default function AdminDashboard() {
       case 'graduatedStudents': return <GraduatedStudentsTab endpoint="/api/admin/graduated-students" />
       case 'announcements': return <NoticesTab broadcasts={broadcasts} insights={insights} />
       case 'events': return <AdminEventsTab showMsg={showMsg} />
-      case 'settings': return <SettingsTab showMsg={showMsg} accent="indigo" />
-      case 'help': return <HelpTab accent="indigo" />
+      case 'settings': return <SettingsTab showMsg={showMsg} accent="blue" />
+      case 'help': return <HelpTab accent="blue" />
       default: return null
     }
   }
@@ -1718,10 +1708,10 @@ export default function AdminDashboard() {
       <PortalSidebar
         collapsed={collapsed} onToggle={() => setCollapsed(c => !c)}
         navSections={NAV_SECTIONS} activeTab={activeTab} onTabChange={setActiveTab}
-        accent="indigo" portalLabel="Admin Portal"
+        accent="blue" portalLabel="Admin Portal"
       />
       <PortalTopbar
-        sidebarWidth={sidebarWidth} accent="indigo"
+        sidebarWidth={sidebarWidth} accent="blue"
         user={{ name: 'Admin', role: 'System Administrator', email: 'admin@collego.edu' }}
         notificationCount={0}
         notifications={(broadcasts || []).map(b => ({ id: b.id, title: b.title, message: b.message }))}

@@ -4,18 +4,18 @@ import { cva } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "border border-indigo-700/20 bg-indigo-600 text-white shadow-sm shadow-indigo-500/25 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-md focus-visible:ring-indigo-300",
+        default: "border border-blue-700/20 bg-blue-600 text-white shadow-sm shadow-blue-500/25 hover:border-blue-300 hover:bg-blue-700 hover:shadow-md hover:shadow-blue-500/25 focus-visible:ring-blue-300",
         destructive: "border border-red-300 bg-red-50 text-red-600 hover:border-red-400 hover:bg-white hover:text-red-700",
-        outline: "border border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700",
-        secondary: "border border-slate-300 bg-slate-100 text-slate-700 hover:border-indigo-300 hover:bg-white hover:text-indigo-700",
+        outline: "border border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700",
+        secondary: "border border-slate-300 bg-slate-100 text-slate-700 hover:border-blue-300 hover:bg-white hover:text-blue-700",
         ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-        link: "text-indigo-600 underline-offset-4 hover:underline",
-        gradient: "border border-indigo-700/20 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/20 hover:border-indigo-300 hover:from-indigo-50 hover:to-violet-50 hover:text-indigo-700 hover:shadow-md",
-        success: "border border-emerald-700/15 bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:border-emerald-300 hover:from-emerald-50 hover:to-teal-50 hover:text-emerald-700 hover:shadow-md",
+        link: "text-blue-600 underline-offset-4 hover:underline",
+        gradient: "border border-blue-700/20 bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-lg shadow-blue-500/20 hover:border-blue-300 hover:from-blue-700 hover:to-teal-700 hover:shadow-md",
+        success: "border border-emerald-700/15 bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:border-emerald-300 hover:from-emerald-600 hover:to-teal-600 hover:shadow-md",
       },
       size: {
         default: "h-9 px-4 py-2",

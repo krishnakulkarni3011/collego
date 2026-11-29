@@ -1,10 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { confirmAction } from '../common/ConfirmDialog.jsx'
-import {
-  BookMarked, Plus, RefreshCw, Trash2, CalendarDays, MapPin,
-  Users, ChevronDown, ChevronUp, CheckCircle2, XCircle,
-  ArrowUpRight, GraduationCap, AlertTriangle,
-} from 'lucide-react'
+import { BookmarkSimple as BookMarked, Plus, ArrowsClockwise as RefreshCw, Trash as Trash2, CalendarBlank as CalendarDays, MapPin, Users, CaretDown as ChevronDown, CaretUp as ChevronUp, CheckCircle as CheckCircle2, XCircle, ArrowUpRight, GraduationCap, Warning as AlertTriangle } from '@phosphor-icons/react'
 import api from '../../services/api'
 import { PageTitle, Panel, StatCard, EmptyState, Spinner } from './PortalUI'
 import { Badge } from '../ui/badge'
@@ -245,7 +241,7 @@ export function ExamsAdminTab({ showMsg }) {
   const publishedExams = exams.filter(e => e.status === 'PUBLISHED').length
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20"><Spinner color="indigo" /></div>
+    return <div className="flex items-center justify-center py-20"><Spinner color="blue" /></div>
   }
 
   const seatingGroups = seating.reduce((groups, row) => {
@@ -261,7 +257,7 @@ export function ExamsAdminTab({ showMsg }) {
         icon={BookMarked}
         title="Examinations"
         subtitle="Exam periods, paper schedules, seating, invigilation, revaluation and promotion."
-        accent="indigo"
+        accent="blue"
         image={uiImages.classroom} imageAlt="Classroom lecture"
         actions={
           <Button variant="gradient" size="sm" onClick={() => setShowExamForm(v => !v)}>
@@ -271,13 +267,13 @@ export function ExamsAdminTab({ showMsg }) {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard index={0} label="Exams" value={exams.length} icon={BookMarked} accent="indigo" sub={`${publishedExams} published`} glow />
+        <StatCard index={0} label="Exams" value={exams.length} icon={BookMarked} accent="blue" sub={`${publishedExams} published`} glow />
         <StatCard index={1} label="Papers scheduled" value={exams.reduce((sum, e) => sum + Number(e.scheduleCount || 0), 0)} icon={CalendarDays} accent="blue" glow />
         <StatCard index={2} label="Pending revaluations" value={pendingRevaluations} icon={AlertTriangle} accent={pendingRevaluations > 0 ? 'amber' : 'emerald'} glow />
       </div>
 
       {showExamForm && (
-        <Panel title="Create exam" icon={Plus} accent="indigo">
+        <Panel title="Create exam" icon={Plus} accent="blue">
           <form onSubmit={createExam} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <div>
               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5 block">Name</label>
@@ -315,7 +311,7 @@ export function ExamsAdminTab({ showMsg }) {
 
       <Panel title="Exam periods" icon={CalendarDays} accent="blue">
         {exams.length === 0 ? (
-          <EmptyState icon={BookMarked} title="No exams yet" accent="indigo" description="Create an exam period, add papers, then publish it to release hall tickets." />
+          <EmptyState icon={BookMarked} title="No exams yet" accent="blue" description="Create an exam period, add papers, then publish it to release hall tickets." />
         ) : (
           <div className="space-y-3">
             {exams.map(exam => {
@@ -446,7 +442,7 @@ export function ExamsAdminTab({ showMsg }) {
       </Panel>
 
       {seatingId && (
-        <Panel title="Seating plan" icon={Users} accent="violet">
+        <Panel title="Seating plan" icon={Users} accent="teal">
           {seating.length === 0 ? (
             <p className="text-xs text-slate-400">No enrolled students for the scheduled papers.</p>
           ) : (
