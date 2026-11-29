@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Download, FileText, RefreshCw, ShieldCheck, Trash2, Upload, UserCircle } from 'lucide-react'
+import { Download, FileText, ArrowsClockwise as RefreshCw, ShieldCheck, Trash as Trash2, Upload, UserCircle } from '@phosphor-icons/react'
 import { PageTitle, Panel } from './PortalUI'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -50,14 +50,14 @@ export function CareerProfileTab({ profile, loading, onUpload, onRemove, onDownl
         icon={UserCircle}
         title="Career Profile"
         subtitle="Upload your resume. Only you and your Head of Department can see it until it is approved."
-        accent="violet"
+        accent="teal"
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2">
-          <Panel title="Resume" icon={FileText} accent="violet">
+          <Panel title="Resume" icon={FileText} accent="teal">
             {loading ? (
-              <div className="flex items-center justify-center py-10"><RefreshCw size={18} className="animate-spin text-violet-500" /></div>
+              <div className="flex items-center justify-center py-10"><RefreshCw size={18} className="animate-spin text-teal-500" /></div>
             ) : (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-3">
@@ -73,14 +73,14 @@ export function CareerProfileTab({ profile, loading, onUpload, onRemove, onDownl
                   </p>
                 )}
 
-                <div className="border border-dashed border-violet-200 rounded-2xl p-5 bg-violet-50/40">
+                <div className="border border-dashed border-teal-200 rounded-2xl p-5 bg-teal-50/40">
                   <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Choose a file</label>
                   <input
                     ref={fileRef}
                     type="file"
                     accept=".pdf,.doc,.docx"
                     onChange={e => setFile(e.target.files?.[0] || null)}
-                    className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-violet-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-violet-700"
+                    className="collego-input file:mr-3 file:rounded-lg file:border-0 file:bg-teal-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-teal-700"
                   />
                   <p className="text-[10px] text-slate-400 mt-2">PDF or Word document, up to 10 MB. Uploading a new copy replaces the current resume and resets approval.</p>
                 </div>
@@ -108,7 +108,7 @@ export function CareerProfileTab({ profile, loading, onUpload, onRemove, onDownl
         <Panel title="How approval works" icon={ShieldCheck} accent="emerald">
           <ol className="space-y-4 text-xs text-slate-500">
             <li className="flex gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-violet-100 text-violet-600 font-bold flex items-center justify-center shrink-0 text-[10px]">1</span>
+              <span className="w-5 h-5 rounded-full bg-teal-100 text-teal-600 font-bold flex items-center justify-center shrink-0 text-[10px]">1</span>
               Upload your latest resume here. It is visible only to you and your Head of Department.
             </li>
             <li className="flex gap-2.5">

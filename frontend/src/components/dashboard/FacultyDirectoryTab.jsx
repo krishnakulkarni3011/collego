@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Download, Mail, Search, Users } from 'lucide-react'
+import { Download, Envelope as Mail, MagnifyingGlass as Search, Users } from '@phosphor-icons/react'
 import { PageTitle, EmptyState, Spinner } from './PortalUI'
 import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
@@ -68,7 +68,7 @@ export function FacultyDirectoryTab({
               {members.map((f) => (
                 <div key={f.id} className="glass-card p-5 border border-white/60 flex flex-col gap-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center text-sm font-semibold shrink-0 shadow-lg shadow-indigo-500/20">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-teal-600 text-white flex items-center justify-center text-sm font-semibold shrink-0 shadow-lg shadow-blue-500/20">
                       {(f.name || 'F').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()}
                     </div>
                     <div className="min-w-0">

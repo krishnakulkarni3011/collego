@@ -2,15 +2,7 @@ import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import { confirmAction } from '../components/common/ConfirmDialog.jsx'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  LayoutDashboard, ClipboardCheck, BookMarked, Calendar, CalendarDays,
-  Briefcase, Bell, Sparkles, Target,
-  TrendingUp, Download, Send, FileText,
-  GraduationCap, CheckCircle2, Bot,
-  Layers, Award, Search, AlertTriangle, RefreshCw,
-  BookOpen, FolderOpen, Upload, Clock, Paperclip, Settings, HelpCircle, Users, Eye, X,
-  CalendarOff, ListTodo, Plus, Trash2, Newspaper,
-} from 'lucide-react'
+import { SquaresFour as LayoutDashboard, Clipboard as ClipboardCheck, BookmarkSimple as BookMarked, Calendar, CalendarBlank as CalendarDays, Briefcase, Bell, Sparkle as Sparkles, Target, TrendUp as TrendingUp, Download, PaperPlaneTilt as Send, FileText, GraduationCap, CheckCircle as CheckCircle2, Robot as Bot, Stack as Layers, Medal as Award, MagnifyingGlass as Search, Warning as AlertTriangle, ArrowsClockwise as RefreshCw, BookOpen, FolderOpen, Upload, Clock, Paperclip, Gear as Settings, Question as HelpCircle, Users, Eye, X, CalendarX as CalendarOff, ListChecks as ListTodo, Plus, Trash as Trash2, Newspaper } from '@phosphor-icons/react'
 import {
   AreaChart, Area, ResponsiveContainer,
 } from 'recharts'
@@ -39,9 +31,9 @@ const sortReminders = (list = []) => [...list].sort((a, b) =>
   Number(a.completed) - Number(b.completed) ||
   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
-const GRADE_COLORS = { O: '#10b981', 'A+': '#059669', A: '#06b6d4', 'B+': '#3b82f6', B: '#6366f1', C: '#f59e0b', P: '#f59e0b', F: '#ef4444' }
+const GRADE_COLORS = { O: '#10b981', 'A+': '#059669', A: '#06b6d4', 'B+': '#3b82f6', B: '#0ea5e9', C: '#f59e0b', P: '#f59e0b', F: '#ef4444' }
 const DAY_ORDER = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
-const DAY_COLORS = { MONDAY: '#4f46e5', TUESDAY: '#8b5cf6', WEDNESDAY: '#06b6d4', THURSDAY: '#10b981', FRIDAY: '#f59e0b', SATURDAY: '#ef4444' }
+const DAY_COLORS = { MONDAY: '#2563eb', TUESDAY: '#0d9488', WEDNESDAY: '#06b6d4', THURSDAY: '#10b981', FRIDAY: '#f59e0b', SATURDAY: '#ef4444' }
 
 const NAV_SECTIONS = [
   { items: [{ id: 'overview', label: 'Dashboard', icon: LayoutDashboard }] },
@@ -119,7 +111,7 @@ function OverviewTab({ profile, overall, subjects, cgpa, notifications, placemen
     { label: 'Overall Attendance', value: overallPct, decimals: 1, suffix: '%', icon: ClipboardCheck, accent: 'emerald',
       sub: `${overall?.totalPresent ?? 0}/${overall?.totalClasses ?? 0} classes`, onClick: () => onTabChange('attendance'),
       spark: <Sparkline data={attData} color="#10b981" />, glow: true },
-    { label: 'Current CGPA', value: cgpa?.cumulativeCgpa ?? 0, decimals: 2, icon: GraduationCap, accent: 'violet',
+    { label: 'Current CGPA', value: cgpa?.cumulativeCgpa ?? 0, decimals: 2, icon: GraduationCap, accent: 'teal',
       sub: `${cgpa?.totalCreditsAllSemesters?.toFixed(0) ?? 0} total credits`, onClick: () => onTabChange('marks'), glow: true },
     { label: 'Notifications', value: unread, icon: Bell, accent: 'blue',
       sub: `${notifications.length} total`, onClick: () => onTabChange('notifications'),
@@ -209,15 +201,15 @@ function OverviewTab({ profile, overall, subjects, cgpa, notifications, placemen
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <Panel title="Recent Notifications" icon={Bell} accent="blue"
-          action={<button onClick={() => onTabChange('notifications')} className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50/50 hover:bg-indigo-100 px-2 py-1 rounded-lg transition-colors">View All</button>}>
+          action={<button onClick={() => onTabChange('notifications')} className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50/50 hover:bg-blue-100 px-2 py-1 rounded-lg transition-colors">View All</button>}>
           {notifications.slice(0, 4).length === 0 ? (
             <EmptyState icon={Bell} title="No notifications" accent="blue" />
           ) : (
             <div className="space-y-2.5">
               {notifications.slice(0, 4).map(n => (
                 <motion.div key={n.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                  className={cn('rounded-xl p-3.5 border flex items-start gap-3 transition-all', !n.read ? 'bg-indigo-50/60 border-indigo-100' : 'bg-white/80 border-white/60 cursor-pointer group hover:bg-white/90')}>
-                  {!n.read && <span className="w-2 h-2 rounded-full bg-indigo-500 mt-1 shrink-0" />}
+                  className={cn('rounded-xl p-3.5 border flex items-start gap-3 transition-all', !n.read ? 'bg-blue-50/60 border-blue-100' : 'bg-white/80 border-white/60 cursor-pointer group hover:bg-white/90')}>
+                  {!n.read && <span className="w-2 h-2 rounded-full bg-blue-500 mt-1 shrink-0" />}
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-slate-800 truncate leading-tight">{n.title}</p>
                     <p className="text-[10px] text-slate-500 line-clamp-2 mt-0.5">{n.message}</p>
@@ -276,7 +268,7 @@ function OverviewTab({ profile, overall, subjects, cgpa, notifications, placemen
 // --- Attendance --------------------------------------------------------------
 function AttendanceTab({ overall, subjects, semesters, onSemesterChange, loading }) {
   const pct = overall?.overallPercentage || 0
-  const overallAccent = pct >= 75 ? 'emerald' : pct >= 50 ? 'amber' : 'violet'
+  const overallAccent = pct >= 75 ? 'emerald' : pct >= 50 ? 'amber' : 'teal'
   return (
     <div className="space-y-6">
       <PageTitle icon={ClipboardCheck} title="Attendance" subtitle="Your attendance across enrolled subjects." accent="emerald"
@@ -369,12 +361,12 @@ function MarksTab({ internalMarks, cgpa }) {
   const [view, setView] = useState('cgpa')
   return (
     <div className="space-y-6">
-      <PageTitle icon={BookMarked} title="Marks & Results" subtitle="Semester grades, CGPA and internal assessment marks." accent="violet"
+      <PageTitle icon={BookMarked} title="Marks & Results" subtitle="Semester grades, CGPA and internal assessment marks." accent="teal"
         image={uiImages.graduation} imageAlt="Graduation celebration"
         actions={
           <div className="flex bg-white border border-white/60 rounded-2xl p-1 backdrop-blur-sm">
             {[['cgpa', 'CGPA / SGPA'], ['internal', 'Internal Marks']].map(([id, label]) => (
-              <button key={id} onClick={() => setView(id)} className={cn('px-4 py-2 rounded-xl text-xs font-medium transition-all', view === id ? 'bg-violet-600 text-white shadow-sm shadow-violet-500/20' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50')}>{label}</button>
+              <button key={id} onClick={() => setView(id)} className={cn('px-4 py-2 rounded-xl text-xs font-medium transition-all', view === id ? 'bg-teal-600 text-white shadow-sm shadow-teal-500/20' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50')}>{label}</button>
             ))}
           </div>
         }
@@ -382,7 +374,7 @@ function MarksTab({ internalMarks, cgpa }) {
       {view === 'cgpa' ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <StatCard index={0} label="Cumulative CGPA" value={cgpa?.cumulativeCgpa ?? 0} decimals={2} icon={GraduationCap} accent="violet" sub="Across all semesters" glow />
+            <StatCard index={0} label="Cumulative CGPA" value={cgpa?.cumulativeCgpa ?? 0} decimals={2} icon={GraduationCap} accent="teal" sub="Across all semesters" glow />
             <StatCard index={1} label="Total Credits" value={cgpa?.totalCreditsAllSemesters ?? 0} icon={Award} accent="blue" sub="Credits earned" glow />
           </div>
           {(cgpa?.semesters || []).map(sem => (
@@ -393,7 +385,7 @@ function MarksTab({ internalMarks, cgpa }) {
                   <p className="text-[10px] text-slate-400">{sem.academicYear} - {sem.totalCredits?.toFixed(0)} credits</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-violet-600">{fmtNum(sem.sgpa)}</p>
+                  <p className="text-2xl font-bold text-teal-600">{fmtNum(sem.sgpa)}</p>
                   <p className="text-[10px] text-slate-400">SGPA</p>
                 </div>
               </div>
@@ -415,7 +407,7 @@ function MarksTab({ internalMarks, cgpa }) {
               </div>
             </div>
           ))}
-          {!cgpa?.semesters?.length && <EmptyState icon={GraduationCap} title="No results yet" accent="violet" description="Your semester results will appear here." />}
+          {!cgpa?.semesters?.length && <EmptyState icon={GraduationCap} title="No results yet" accent="teal" description="Your semester results will appear here." />}
         </div>
       ) : (
         <div className="glass-card overflow-hidden border border-white/60">
@@ -426,8 +418,8 @@ function MarksTab({ internalMarks, cgpa }) {
                 {(internalMarks || []).map(m => (
                   <tr key={m.sectionId} className="hover:bg-white/30 transition-colors">
                     <td><p className="text-slate-800">{m.courseName}</p><p className="text-[10px] text-slate-400 font-mono">{m.courseCode}</p></td>
-                    <td style={{ textAlign: 'center' }}>{m.ia1ObtainedMarks != null ? <span className="text-violet-600 font-semibold">{m.ia1ObtainedMarks} / {m.ia1MaxMarks}</span> : <span className="text-slate-300">-</span>}</td>
-                    <td style={{ textAlign: 'center' }}>{m.ia2ObtainedMarks != null ? <span className="text-violet-600 font-semibold">{m.ia2ObtainedMarks} / {m.ia2MaxMarks}</span> : <span className="text-slate-300">-</span>}</td>
+                    <td style={{ textAlign: 'center' }}>{m.ia1ObtainedMarks != null ? <span className="text-teal-600 font-semibold">{m.ia1ObtainedMarks} / {m.ia1MaxMarks}</span> : <span className="text-slate-300">-</span>}</td>
+                    <td style={{ textAlign: 'center' }}>{m.ia2ObtainedMarks != null ? <span className="text-teal-600 font-semibold">{m.ia2ObtainedMarks} / {m.ia2MaxMarks}</span> : <span className="text-slate-300">-</span>}</td>
                   </tr>
                 ))}
                 {!internalMarks?.length && <tr><td colSpan={3} className="text-center text-slate-400 py-14">No internal marks found.</td></tr>}
@@ -515,7 +507,7 @@ function TimetableTab({ timetable, loading }) {
           {DAY_ORDER.map(day => {
             const slots = timetable?.weeklySchedule?.[day] || []
             if (!slots.length) return null
-            const color = DAY_COLORS[day] || '#4f46e5'
+            const color = DAY_COLORS[day] || '#2563eb'
             return (
               <motion.div key={day} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="glass-card overflow-hidden border border-white/60">
                 <div className="px-5 py-3.5 border-b border-white/50 flex items-center gap-3" style={{ background: `${color}0d` }}>
@@ -603,7 +595,7 @@ function StudentAssignmentCard({ assignment: a, onSubmit, onDownload }) {
   }
 
   return (
-    <div className="glass-card p-5 border border-white/60 hover:border-indigo-300/70 transition-all">
+    <div className="glass-card p-5 border border-white/60 hover:border-blue-300/70 transition-all">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -855,7 +847,7 @@ function MaterialsTab({ materials = [], loading, onDownload }) {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           {list.map((m, i) => (
             <motion.div key={m.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-              className="glass-card p-5 border border-white/60 hover:border-indigo-300/70 transition-all flex flex-col">
+              className="glass-card p-5 border border-white/60 hover:border-blue-300/70 transition-all flex flex-col">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-800">{m.title}</p>
@@ -886,10 +878,10 @@ function MaterialsTab({ materials = [], loading, onDownload }) {
 function QuestionPapersTab({ papers, onDownload }) {
   return (
     <div className="space-y-6">
-      <PageTitle icon={FileText} title="Question Papers" subtitle="Previous and current question papers published for your department and academic year." accent="violet" image={uiImages.classroom} imageAlt="Classroom lecture" />
+      <PageTitle icon={FileText} title="Question Papers" subtitle="Previous and current question papers published for your department and academic year." accent="teal" image={uiImages.classroom} imageAlt="Classroom lecture" />
       {(!papers || papers.length === 0) ? (
         <div className="glass-card p-12 border border-white/60">
-          <EmptyState icon={FileText} title="No question papers yet" accent="violet" description="Papers uploaded by your department faculty will appear here." />
+          <EmptyState icon={FileText} title="No question papers yet" accent="teal" description="Papers uploaded by your department faculty will appear here." />
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -935,7 +927,7 @@ function PlacementsTab({ notices, onDownload }) {
             const isExpired = notice.lastDate && new Date(notice.lastDate) < new Date()
             return (
               <motion.div key={notice.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                className={cn('glass-card p-5 border border-white/60 hover:border-indigo-300/70 hover:-translate-y-1 transition-all', isExpired ? 'opacity-70' : '')}>
+                className={cn('glass-card p-5 border border-white/60 hover:border-blue-300/70 hover:-translate-y-1 transition-all', isExpired ? 'opacity-70' : '')}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
@@ -952,7 +944,7 @@ function PlacementsTab({ notices, onDownload }) {
                     <div className="flex flex-wrap items-center gap-4 mt-4 text-[11px] text-slate-500">
                       {notice.driveDate && <span className="flex items-center gap-1"><Calendar size={12} /> Drive: {fmtDate(notice.driveDate)}</span>}
                       {notice.hasAttachment && (
-                        <button className="text-indigo-600 hover:underline flex items-center gap-1"
+                        <button className="text-blue-600 hover:underline flex items-center gap-1"
                           onClick={() => onDownload?.(`/api/placement/notices/${notice.id}/attachment`, notice.attachmentName || 'placement-drive.pdf')}>
                           <Paperclip size={12} /> {notice.attachmentName || 'Attachment'}
                         </button>
@@ -976,7 +968,7 @@ function PlacementsTab({ notices, onDownload }) {
 }
 
 // --- Notifications -----------------------------------------------------------
-const NOTIF_TYPES = { ACADEMIC: { v: 'info', label: 'Academic' }, PLACEMENT: { v: 'purple', label: 'Placement' }, EXAM: { v: 'destructive', label: 'Exam' }, GENERAL: { v: 'secondary', label: 'General' } }
+const NOTIF_TYPES = { ACADEMIC: { v: 'info', label: 'Academic' }, PLACEMENT: { v: 'amber', label: 'Placement' }, EXAM: { v: 'destructive', label: 'Exam' }, GENERAL: { v: 'secondary', label: 'General' } }
 
 function NotificationsTab({ notifications, onMarkRead }) {
   const [attachmentError, setAttachmentError] = useState('')
@@ -1008,9 +1000,9 @@ function NotificationsTab({ notifications, onMarkRead }) {
           const cfg = NOTIF_TYPES[n.type] || NOTIF_TYPES.GENERAL
           return (
             <motion.div key={n.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
-              className={cn('glass-card p-4 flex items-start gap-4 border border-white/60 hover:border-indigo-300/70 transition-all', !n.read ? 'bg-indigo-50/50 border-indigo-100/50' : 'bg-white/60')}>
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 shadow-sm shadow-indigo-500/10">
-                <Bell size={16} className="text-indigo-600" />
+              className={cn('glass-card p-4 flex items-start gap-4 border border-white/60 hover:border-blue-300/70 transition-all', !n.read ? 'bg-blue-50/50 border-blue-100/50' : 'bg-white/60')}>
+              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/10">
+                <Bell size={16} className="text-blue-600" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
@@ -1020,11 +1012,11 @@ function NotificationsTab({ notifications, onMarkRead }) {
                 <p className="text-sm font-semibold text-slate-800">{n.title}</p>
                 <p className="text-sm text-slate-500 mt-0.5">{n.message}</p>
                 {n.hasAttachment && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2">
-                    <Paperclip size={13} className="text-indigo-500 shrink-0" />
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2">
+                    <Paperclip size={13} className="text-blue-500 shrink-0" />
                     <span className="text-xs font-medium text-slate-600 truncate max-w-[240px]">{n.attachmentFileName || 'Attachment'}</span>
-                    <button onClick={() => openAttachment(n)} className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline"><Eye size={12} /> View</button>
-                    <button onClick={() => saveAttachment(n)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline"><Download size={12} /> Download</button>
+                    <button onClick={() => openAttachment(n)} className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline"><Eye size={12} /> View</button>
+                    <button onClick={() => saveAttachment(n)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline"><Download size={12} /> Download</button>
                   </div>
                 )}
               </div>
@@ -1067,7 +1059,7 @@ function DocumentsTab({ semesters = [], showMessage }) {
         icon={FileText}
         title="Academic Documents"
         subtitle="Download semester-wise internal assessment marks and attendance."
-        accent="violet"
+        accent="teal"
         image={uiImages.studentServices}
         imageAlt="Student services desk"
       />
@@ -1075,7 +1067,7 @@ function DocumentsTab({ semesters = [], showMessage }) {
         <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-4">Semester-wise Documents</h3>
         <div className="space-y-3">
           {list.map(sem => (
-            <div key={sem.id} className="glass-card p-5 flex items-center justify-between border border-white/60 hover:border-indigo-300/70 transition-all">
+            <div key={sem.id} className="glass-card p-5 flex items-center justify-between border border-white/60 hover:border-blue-300/70 transition-all">
               <div>
                 <p className="font-semibold text-slate-800">{sem.name}</p>
                 <p className="text-xs text-slate-400 mt-0.5">
@@ -1097,7 +1089,7 @@ function DocumentsTab({ semesters = [], showMessage }) {
             <EmptyState
               icon={FileText}
               title="No documents yet"
-              accent="violet"
+              accent="teal"
               description="Documents appear once you are enrolled in a semester."
             />
           )}
@@ -1230,9 +1222,9 @@ function AiAssistantTab({ overall, cgpa }) {
 
   return (
     <div className="space-y-4 flex flex-col h-[calc(100vh-160px)]">
-      <PageTitle icon={Sparkles} title="AI College Assistant" subtitle="Ask anything, or use the built-in prediction, risk, placement and search tools." accent="violet"
+      <PageTitle icon={Sparkles} title="AI College Assistant" subtitle="Ask anything, or use the built-in prediction, risk, placement and search tools." accent="teal"
         image={uiImages.onlineLearning} imageAlt="Student learning online"
-        actions={<Badge variant="purple">AI Powered</Badge>} />
+        actions={<Badge variant="amber">AI Powered</Badge>} />
 
       <div className="flex flex-wrap gap-2">
         {tools.map(({ key, label, icon: Icon, onClick }) => (
@@ -1240,8 +1232,8 @@ function AiAssistantTab({ overall, cgpa }) {
             className={cn(
               'text-xs px-3 py-1.5 rounded-xl font-medium border transition-all active:scale-95 disabled:opacity-50 flex items-center gap-1.5',
               mode === 'search' && key === 'search'
-                ? 'bg-violet-600 text-white border-violet-600'
-                : 'bg-white border-white/60 text-slate-600 hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600'
+                ? 'bg-teal-600 text-white border-teal-600'
+                : 'bg-white border-white/60 text-slate-600 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600'
             )}>
             <Icon size={13} /> {label}
           </button>
@@ -1253,28 +1245,28 @@ function AiAssistantTab({ overall, cgpa }) {
           {messages.map((msg, i) => (
             <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
               {msg.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center mr-2 shrink-0 self-end mb-1 shadow-sm shadow-violet-500/20">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-orange-600 flex items-center justify-center mr-2 shrink-0 self-end mb-1 shadow-sm shadow-teal-500/20">
                   <Bot size={14} className="text-white" />
                 </div>
               )}
-              <div className={cn('max-w-[85%] px-4 py-3 rounded-2xl text-sm', msg.role === 'user' ? 'bg-indigo-600 text-white rounded-br-sm shadow-sm shadow-indigo-500/20' : 'bg-slate-50/60 text-slate-700 rounded-bl-sm border border-white/60')}>
-                {msg.role === 'assistant' && <p className="text-[10px] text-violet-600 font-semibold mb-1 uppercase tracking-wider">Collego AI</p>}
+              <div className={cn('max-w-[85%] px-4 py-3 rounded-2xl text-sm', msg.role === 'user' ? 'bg-blue-600 text-white rounded-br-sm shadow-sm shadow-blue-500/20' : 'bg-slate-50/60 text-slate-700 rounded-bl-sm border border-white/60')}>
+                {msg.role === 'assistant' && <p className="text-[10px] text-teal-600 font-semibold mb-1 uppercase tracking-wider">Collego AI</p>}
                 <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
               </div>
             </motion.div>
           ))}
           {busy && (
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center shrink-0"><Bot size={14} className="text-white" /></div>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-orange-600 flex items-center justify-center shrink-0"><Bot size={14} className="text-white" /></div>
               <div className="bg-slate-100/60 px-4 py-3 rounded-2xl rounded-bl-sm">
-                <div className="flex gap-1">{[0, 1, 2].map(i => <div key={i} className="w-2 h-2 bg-violet-500 rounded-full animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />)}</div>
+                <div className="flex gap-1">{[0, 1, 2].map(i => <div key={i} className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />)}</div>
               </div>
             </div>
           )}
         </div>
         <div className="border-t border-white/60 p-4">
           {mode === 'search' && (
-            <div className="flex items-center gap-2 mb-2 text-[11px] text-violet-600">
+            <div className="flex items-center gap-2 mb-2 text-[11px] text-teal-600">
               <Search size={12} /> Smart search mode - searching your own college records.
               <button onClick={() => setMode('chat')} className="ml-auto text-slate-400 hover:text-slate-600 underline">Back to chat</button>
             </div>
@@ -1290,7 +1282,7 @@ function AiAssistantTab({ overall, cgpa }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {quickPrompts.map(p => (
-          <button key={p} onClick={() => { setMode('chat'); setInput(p) }} className="text-xs bg-white border border-white/60 hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600 text-slate-500 px-3 py-1.5 rounded-xl font-medium transition-all active:scale-95">{p}</button>
+          <button key={p} onClick={() => { setMode('chat'); setInput(p) }} className="text-xs bg-white border border-white/60 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600 text-slate-500 px-3 py-1.5 rounded-xl font-medium transition-all active:scale-95">{p}</button>
         ))}
       </div>
     </div>
@@ -1362,8 +1354,8 @@ function AiResumeAnalyzerTab() {
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={FileText} title="AI Resume Analyzer" subtitle="Upload your resume to get an ATS score and specific, actionable feedback." accent="violet"
-        actions={<Badge variant="purple">AI Powered</Badge>} />
+      <PageTitle icon={FileText} title="AI Resume Analyzer" subtitle="Upload your resume to get an ATS score and specific, actionable feedback." accent="teal"
+        actions={<Badge variant="amber">AI Powered</Badge>} />
 
       <div className="glass-card p-6 border border-white/60">
         <div className="space-y-4">
@@ -1377,8 +1369,8 @@ function AiResumeAnalyzerTab() {
               onChange={e => chooseFile(e.target.files?.[0])}
             />
             {file ? (
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-violet-200 bg-violet-50/60 px-4 py-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-violet-100 flex items-center justify-center text-violet-600 shrink-0">
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-teal-200 bg-teal-50/60 px-4 py-3">
+                <div className="w-10 h-10 rounded-xl bg-white border border-teal-100 flex items-center justify-center text-teal-600 shrink-0">
                   <FileText size={18} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -1393,9 +1385,9 @@ function AiResumeAnalyzerTab() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="w-full rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/40 px-6 py-8 text-center hover:border-violet-300 hover:bg-violet-50/70 transition-all group"
+                className="w-full rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/40 px-6 py-8 text-center hover:border-teal-300 hover:bg-teal-50/70 transition-all group"
               >
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-white border border-violet-100 flex items-center justify-center text-violet-500 group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-white border border-teal-100 flex items-center justify-center text-teal-500 group-hover:scale-105 transition-transform">
                   <Upload size={20} />
                 </div>
                 <p className="mt-3 text-sm font-semibold text-slate-800">Upload your resume</p>
@@ -1453,7 +1445,7 @@ function AiResumeAnalyzerTab() {
             <ResumeInsightList title="Strengths" items={list(result.strengths)} icon={CheckCircle2} tone="emerald" />
             <ResumeInsightList title="Weaknesses" items={list(result.weaknesses)} icon={AlertTriangle} tone="red" />
             <ResumeInsightList title="Missing Skills" items={list(result.missingSkills)} icon={Target} tone="amber" />
-            <ResumeInsightList title="Suggestions" items={list(result.suggestions)} icon={Sparkles} tone="indigo" />
+            <ResumeInsightList title="Suggestions" items={list(result.suggestions)} icon={Sparkles} tone="blue" />
           </div>
         </div>
       )}
@@ -1466,7 +1458,7 @@ function ResumeInsightList({ title, items, icon: Icon, tone }) {
     emerald: 'border-emerald-100 bg-emerald-50/60 text-emerald-600',
     red: 'border-red-100 bg-red-50/60 text-red-600',
     amber: 'border-amber-100 bg-amber-50/60 text-amber-600',
-    indigo: 'border-indigo-100 bg-indigo-50/60 text-indigo-600',
+    blue: 'border-blue-100 bg-blue-50/60 text-blue-600',
   }
   return (
     <div className="glass-card p-5 border border-white/60">
@@ -1480,7 +1472,7 @@ function ResumeInsightList({ title, items, icon: Icon, tone }) {
         <ul className="space-y-2">
           {items.map((item, index) => (
             <li key={index} className="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
-              <span className={cn('mt-1.5 w-1.5 h-1.5 rounded-full shrink-0', tone === 'red' ? 'bg-red-400' : tone === 'amber' ? 'bg-amber-400' : tone === 'emerald' ? 'bg-emerald-400' : 'bg-indigo-400')} />
+              <span className={cn('mt-1.5 w-1.5 h-1.5 rounded-full shrink-0', tone === 'red' ? 'bg-red-400' : tone === 'amber' ? 'bg-amber-400' : tone === 'emerald' ? 'bg-emerald-400' : 'bg-blue-400')} />
               <span>{item}</span>
             </li>
           ))}
