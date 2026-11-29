@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, X } from 'lucide-react'
+import { Warning as AlertTriangle, X } from '@phosphor-icons/react'
 import { Button } from '../ui/button'
 
 let activeHandler = null
@@ -43,7 +43,7 @@ export function ConfirmHost() {
         <button onClick={() => close(false)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
           <X size={18} />
         </button>
-        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${danger ? 'bg-red-50 text-red-500' : 'bg-indigo-50 text-indigo-500'}`}>
+        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${danger ? 'bg-red-50 text-red-500' : 'bg-blue-50 text-blue-500'}`}>
           <AlertTriangle size={22} />
         </div>
         <h3 className="text-lg font-bold text-slate-900">{dialog.title}</h3>

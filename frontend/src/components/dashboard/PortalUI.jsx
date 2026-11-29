@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  GraduationCap, ChevronRight, ChevronLeft, LogOut, Bell,
-  Calendar, CheckCircle2, X, Building2,
-} from 'lucide-react'
+import { GraduationCap, CaretRight as ChevronRight, CaretLeft as ChevronLeft, SignOut as LogOut, Bell, Calendar, CheckCircle as CheckCircle2, X, Buildings as Building2 } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import heroImg from '../../assets/hero.png'
 import welcomeCampus from '../../assets/ui/welcome-campus.webp'
@@ -11,18 +8,6 @@ import collegoLockupWhite from '../../assets/brand/collego-lockup-white.png'
 
 // --- Premium accent token sets (per portal) ------------------------------------
 export const ACCENTS = {
-  indigo: {
-    grad: 'from-indigo-500 to-blue-600',
-    shadow: 'shadow-indigo-500/30',
-    text: 'text-indigo-600',
-    activeIcon: 'text-indigo-300',
-    softBg: 'bg-indigo-50',
-    softBorder: 'border-indigo-100',
-    bar: '#4f46e5',
-    focus: 'focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-100',
-    banner: 'linear-gradient(135deg, rgba(238,242,255,0.7) 0%, rgba(245,243,255,0.55) 50%, rgba(236,254,255,0.5) 100%)',
-    glow: 'shadow-[0_0_40px_rgba(79,70,229,0.25)]',
-  },
   emerald: {
     grad: 'from-emerald-500 to-teal-600',
     shadow: 'shadow-emerald-500/30',
@@ -35,17 +20,17 @@ export const ACCENTS = {
     banner: 'linear-gradient(135deg, rgba(236,253,245,0.7) 0%, rgba(239,246,255,0.55) 50%, rgba(236,254,255,0.5) 100%)',
     glow: 'shadow-[0_0_40px_rgba(16,185,129,0.25)]',
   },
-  violet: {
-    grad: 'from-violet-500 to-fuchsia-600',
-    shadow: 'shadow-violet-500/30',
-    text: 'text-violet-600',
-    activeIcon: 'text-violet-300',
-    softBg: 'bg-violet-50',
-    softBorder: 'border-violet-100',
-    bar: '#8b5cf6',
-    focus: 'focus-within:border-violet-300 focus-within:ring-2 focus-within:ring-violet-100',
-    banner: 'linear-gradient(135deg, rgba(245,243,255,0.7) 0%, rgba(253,244,255,0.55) 50%, rgba(238,242,255,0.5) 100%)',
-    glow: 'shadow-[0_0_40px_rgba(139,92,246,0.25)]',
+  teal: {
+    grad: 'from-teal-500 to-orange-600',
+    shadow: 'shadow-teal-500/30',
+    text: 'text-teal-600',
+    activeIcon: 'text-teal-300',
+    softBg: 'bg-teal-50',
+    softBorder: 'border-teal-100',
+    bar: '#0d9488',
+    focus: 'focus-within:border-teal-300 focus-within:ring-2 focus-within:ring-teal-100',
+    banner: 'linear-gradient(135deg, rgba(240,253,250,0.7) 0%, rgba(255,251,235,0.55) 50%, rgba(236,254,255,0.5) 100%)',
+    glow: 'shadow-[0_0_40px_rgba(13,148,136,0.25)]',
   },
   blue: {
     grad: 'from-blue-500 to-cyan-500',
@@ -134,8 +119,8 @@ export function Toast({ message, onClose }) {
 }
 
 // --- Spinner / Empty state -----------------------------------------------------
-export function Spinner({ className, color = 'indigo' }) {
-  const c = { indigo: '#4f46e5', violet: '#8b5cf6', emerald: '#10b981', amber: '#f59e0b', blue: '#3b82f6' }[color] || '#4f46e5'
+export function Spinner({ className, color = 'blue' }) {
+  const c = { blue: '#3b82f6', teal: '#0d9488', emerald: '#10b981', amber: '#f59e0b' }[color] || '#3b82f6'
   return (
     <div className={cn('w-8 h-8 border-[3px] border-slate-100 border-t-current rounded-full animate-spin', className)}
          style={{ color: c }}>
@@ -143,11 +128,12 @@ export function Spinner({ className, color = 'indigo' }) {
   )
 }
 
-export function EmptyState({ icon: Icon, title, description, accent = 'indigo', className }) {
-  const a = ACCENTS[accent] || ACCENTS.indigo
+export function EmptyState({ icon: Icon, title, description, accent = 'blue', className }) {
+  const a = ACCENTS[accent] || ACCENTS.blue
   return (
-    <div className={cn('flex flex-col items-center justify-center py-14 text-center', className)}>
-      <div className={cn('w-20 h-20 rounded-3xl flex items-center justify-center mb-5', a.softBg, a.shadow)}>
+    <div className={cn('relative flex flex-col items-center justify-center py-14 text-center overflow-hidden rounded-3xl', className)}>
+      <div className={cn('pointer-events-none absolute -top-20 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-gradient-to-br opacity-[0.12] blur-3xl', a.grad)} />
+      <div className={cn('relative w-20 h-20 rounded-3xl flex items-center justify-center mb-5 ring-1 ring-white', a.softBg, a.shadow)}>
         {Icon ? <Icon size={30} className={a.text} /> : <Building2 size={30} className={a.text} />}
       </div>
       <p className="text-base font-semibold text-slate-800">{title}</p>
@@ -220,8 +206,8 @@ export function ImageStrip({ items = [], title, subtitle, className }) {
 }
 
 // --- Page title (premium) ------------------------------------------------------
-export function PageTitle({ icon: Icon, title, subtitle, accent = 'indigo', actions, image, imageAlt = '' }) {
-  const a = ACCENTS[accent] || ACCENTS.indigo
+export function PageTitle({ icon: Icon, title, subtitle, accent = 'blue', actions, image, imageAlt = '' }) {
+  const a = ACCENTS[accent] || ACCENTS.blue
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div className="flex items-start gap-3.5">
@@ -246,15 +232,15 @@ export function PageTitle({ icon: Icon, title, subtitle, accent = 'indigo', acti
 }
 
 // --- Panel (premium section card) ----------------------------------------------
-export function Panel({ title, icon: Icon, accent = 'indigo', action, children, className, bodyClassName, hover }) {
-  const a = ACCENTS[accent] || ACCENTS.indigo
+export function Panel({ title, icon: Icon, accent = 'blue', action, children, className, bodyClassName, hover }) {
+  const a = ACCENTS[accent] || ACCENTS.blue
   return (
     <motion.section
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45 }}
       className={cn(
-        'glass-card p-6 flex flex-col',
+        'glass-card relative overflow-hidden p-6 flex flex-col',
         hover && 'glass-card-hover',
         className,
       )}
@@ -275,10 +261,10 @@ export function Panel({ title, icon: Icon, accent = 'indigo', action, children, 
 
 // --- Stat card (premium bento) -------------------------------------------------
 export function StatCard({
-  label, value, icon: Icon, accent = 'indigo', sub, trend, trendLabel,
+  label, value, icon: Icon, accent = 'blue', sub, trend, trendLabel,
   onClick, index = 0, decimals = 0, suffix = '', prefix = '', spark, glow,
 }) {
-  const a = ACCENTS[accent] || ACCENTS.indigo
+  const a = ACCENTS[accent] || ACCENTS.blue
   const positive = trend == null || trend >= 0
   return (
     <motion.div
@@ -287,12 +273,13 @@ export function StatCard({
       transition={{ delay: index * 0.06, duration: 0.5 }}
       onClick={onClick}
       className={cn(
-        'stat-card p-6 flex items-start gap-4',
+        'stat-card group relative overflow-hidden p-6 flex items-start gap-4',
         onClick && 'stat-card-clickable cursor-pointer',
         glow && a.glow,
       )}
     >
-      <div className={cn('w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br text-white shadow-xl', a.grad, a.shadow)}>
+      <div className={cn('absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r opacity-70 transition-opacity duration-300 group-hover:opacity-100', a.grad)} />
+      <div className={cn('relative w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br text-white shadow-xl', a.grad, a.shadow)}>
         <Icon size={21} />
       </div>
       <div className="min-w-0 flex-1">
@@ -328,8 +315,8 @@ export function ChartTooltip({ active, payload, label, unit = '' }) {
     <div className="rounded-2xl px-4 py-3 bg-white/90 border border-white/60 shadow-2xl backdrop-blur-md">
       {label != null && <p className="text-xs font-semibold text-slate-700 mb-2">{label}</p>}
       {payload.map((p, i) => (
-        <p key={i} className="text-xs flex items-center gap-1.5" style={{ color: p.color || '#4f46e5' }}>
-          <span className="w-2 h-2 rounded-full" style={{ background: p.color || '#4f46e5' }} />
+        <p key={i} className="text-xs flex items-center gap-1.5" style={{ color: p.color || '#2563eb' }}>
+          <span className="w-2 h-2 rounded-full" style={{ background: p.color || '#2563eb' }} />
           {p.name}: <span className="font-bold">{p.value}{unit}</span>
         </p>
       ))}
@@ -340,9 +327,9 @@ export function ChartTooltip({ active, payload, label, unit = '' }) {
 // --- Sidebar (premium) ---------------------------------------------------------
 export function PortalSidebar({
   collapsed, onToggle, navSections, activeTab, onTabChange,
-  brand = 'COLLEGO', portalLabel = 'College ERP', accent = 'indigo', note,
+  brand = 'COLLEGO', portalLabel = 'College ERP', accent = 'blue', note,
 }) {
-  const a = ACCENTS[accent] || ACCENTS.indigo
+  const a = ACCENTS[accent] || ACCENTS.blue
   return (
     <aside className={cn('sidebar', collapsed && 'collapsed')} style={{ '--nav-accent': a.bar }}>
       {/* Brand */}
@@ -444,7 +431,7 @@ export function PortalSidebar({
           <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/30 to-transparent" />
           <div className="absolute inset-0 flex flex-col items-start justify-end p-3">
             <p className="text-[10px] font-bold text-white leading-tight">Building Better</p>
-            <p className="text-[9px] text-indigo-100">Tomorrow</p>
+            <p className="text-[9px] text-blue-100">Tomorrow</p>
           </div>
         </div>
       )}
@@ -465,10 +452,10 @@ export function PortalSidebar({
 
 // --- Topbar (premium) ----------------------------------------------------------
 export function PortalTopbar({
-  sidebarWidth, accent = 'indigo', user = {},
+  sidebarWidth, accent = 'blue', user = {},
   notificationCount = 0, notifications = [], onLogout,
 }) {
-  const a = ACCENTS[accent] || ACCENTS.indigo
+  const a = ACCENTS[accent] || ACCENTS.blue
   const [showNotif, setShowNotif] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const initials = user.initials || (user.name ? user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() : 'U')
@@ -570,8 +557,8 @@ export function PortalTopbar({
 }
 
 // --- Welcome banner (premium) --------------------------------------------------
-export function WelcomeBanner({ greeting, name, subtitle, quote, accent = 'indigo', image = welcomeCampus, badge = null }) {
-  const a = ACCENTS[accent] || ACCENTS.indigo
+export function WelcomeBanner({ greeting, name, subtitle, quote, accent = 'blue', image = welcomeCampus, badge = null }) {
+  const a = ACCENTS[accent] || ACCENTS.blue
   const dateStr = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <motion.div
@@ -585,7 +572,7 @@ export function WelcomeBanner({ greeting, name, subtitle, quote, accent = 'indig
           <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 leading-tight">
             {greeting}, {name}
             {badge && (
-              <span className="ml-2 inline-flex items-center rounded-full bg-white/80 border border-white px-2 py-0.5 text-[10px] font-bold text-violet-600 align-middle">
+              <span className="ml-2 inline-flex items-center rounded-full bg-white/80 border border-white px-2 py-0.5 text-[10px] font-bold text-teal-600 align-middle">
                 {badge}
               </span>
             )}{' '}

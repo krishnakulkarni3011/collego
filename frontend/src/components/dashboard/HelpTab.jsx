@@ -1,6 +1,4 @@
-import {
-  HelpCircle, Mail, Phone, MapPin, KeyRound, BookOpen, ShieldCheck, LifeBuoy,
-} from 'lucide-react'
+import { Question as HelpCircle, Envelope as Mail, Phone, MapPin, Key as KeyRound, BookOpen, ShieldCheck, Lifebuoy as LifeBuoy } from '@phosphor-icons/react'
 import { PageTitle } from './PortalUI'
 import { Badge } from '../ui/badge'
 
@@ -165,7 +163,7 @@ export function HelpTab({ accent = 'blue' }) {
 
           <div className="glass-card p-6 border border-white/60">
             <h3 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2">
-              <ShieldCheck size={15} className="text-violet-500" /> Account safety
+              <ShieldCheck size={15} className="text-teal-500" /> Account safety
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               Never share your password. Use the Settings page to change it regularly. If you suspect

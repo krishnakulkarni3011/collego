@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, Download, Eye, Image as ImageIcon } from 'lucide-react'
+import { CalendarBlank as CalendarDays, Download, Eye, Image as ImageIcon } from '@phosphor-icons/react'
 import { Panel, EmptyState } from './PortalUI'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -8,7 +8,7 @@ import api from '../../services/api'
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Date TBA'
 
 /** Merged campus events + placement drives, shown on all three dashboards. */
-export function EventBox({ accent = 'violet' }) {
+export function EventBox({ accent = 'teal' }) {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [preview, setPreview] = useState(null)
@@ -43,12 +43,12 @@ export function EventBox({ accent = 'violet' }) {
                     <div className="absolute bottom-2 right-2 flex gap-1.5">
                       <button type="button" onClick={() => setPreview(event)}
                         title="Preview poster" aria-label="Preview poster"
-                        className="w-8 h-8 rounded-lg bg-white/95 border border-white/70 text-slate-600 hover:text-indigo-600 shadow-sm flex items-center justify-center">
+                        className="w-8 h-8 rounded-lg bg-white/95 border border-white/70 text-slate-600 hover:text-blue-600 shadow-sm flex items-center justify-center">
                         <Eye size={14} />
                       </button>
                       <a href={event.posterUrl} download={event.title || 'event-poster'}
                         title="Download poster" aria-label="Download poster"
-                        className="w-8 h-8 rounded-lg bg-white/95 border border-white/70 text-slate-600 hover:text-indigo-600 shadow-sm flex items-center justify-center">
+                        className="w-8 h-8 rounded-lg bg-white/95 border border-white/70 text-slate-600 hover:text-blue-600 shadow-sm flex items-center justify-center">
                         <Download size={14} />
                       </a>
                     </div>
@@ -56,8 +56,8 @@ export function EventBox({ accent = 'violet' }) {
                 </div>
                 <div className="p-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-semibold text-indigo-600 uppercase tracking-wider">{fmtDate(event.date)}</span>
-                    <Badge variant={event.source === 'Campus Event' ? 'purple' : 'info'} className="text-[9px] px-1.5 py-0">
+                    <span className="text-[10px] font-semibold text-blue-600 uppercase tracking-wider">{fmtDate(event.date)}</span>
+                    <Badge variant={event.source === 'Campus Event' ? 'amber' : 'info'} className="text-[9px] px-1.5 py-0">
                       {event.source}
                     </Badge>
                   </div>

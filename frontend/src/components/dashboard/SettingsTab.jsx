@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { User, Lock, Save, Mail, ShieldCheck, Phone, BadgeCheck, RefreshCw } from 'lucide-react'
+import { User, Lock, FloppyDisk as Save, Envelope as Mail, ShieldCheck, Phone, SealCheck as BadgeCheck, ArrowsClockwise as RefreshCw } from '@phosphor-icons/react'
 import api from '../../services/api'
 import { authService } from '../../services/authService'
 import { PageTitle, Spinner } from './PortalUI'
@@ -137,8 +137,8 @@ export function SettingsTab({ showMsg, accent = 'blue' }) {
 
             {(profile?.enrollmentNumber || profile?.employeeId) && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {profile.enrollmentNumber && <Badge variant="purple">USN: {profile.enrollmentNumber}</Badge>}
-                {profile.employeeId && <Badge variant="purple">ID: {profile.employeeId}</Badge>}
+                {profile.enrollmentNumber && <Badge variant="amber">USN: {profile.enrollmentNumber}</Badge>}
+                {profile.employeeId && <Badge variant="amber">ID: {profile.employeeId}</Badge>}
                 {profile.departmentCode && <Badge variant="secondary">{profile.departmentCode}</Badge>}
                 {profile.designation && <Badge variant="secondary">{profile.designation}</Badge>}
                 {profile.currentSemester && <Badge variant="secondary">Semester {profile.currentSemester}</Badge>}
