@@ -1,12 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  GraduationCap, ChevronRight, ChevronLeft, Eye, EyeOff,
-  Mail, Lock, AlertCircle, CheckCircle2,
-  Shield, BookOpen, RefreshCw,
-  IdCard, HelpCircle
-} from 'lucide-react'
+import { GraduationCap, CaretRight as ChevronRight, CaretLeft as ChevronLeft, Eye, EyeSlash as EyeOff, Envelope as Mail, Lock, WarningCircle as AlertCircle, CheckCircle as CheckCircle2, Shield, BookOpen, ArrowsClockwise as RefreshCw, IdentificationCard as IdCard, Question as HelpCircle, ChartLine, UsersThree } from '@phosphor-icons/react'
 import { authService } from '../services/authService'
 import { cn } from '../lib/utils'
 import { Button } from '../components/ui/button'
@@ -30,11 +25,11 @@ const ROLES = [
     label: 'Faculty',
     description: 'Manage courses & students',
     icon: BookOpen,
-    grad: 'from-violet-500 to-fuchsia-500',
-    text: 'text-violet-600',
-    iconBg: 'bg-violet-50',
-    iconColor: 'text-violet-600',
-    badgeColor: 'bg-violet-500',
+    grad: 'from-teal-500 to-orange-500',
+    text: 'text-teal-600',
+    iconBg: 'bg-teal-50',
+    iconColor: 'text-teal-600',
+    badgeColor: 'bg-teal-500',
     placeholder: 'Enter your email'
   },
   {
@@ -42,39 +37,14 @@ const ROLES = [
     label: 'Admin',
     description: 'System administration',
     icon: Shield,
-    grad: 'from-indigo-500 to-blue-500',
-    text: 'text-indigo-600',
-    iconBg: 'bg-indigo-50',
-    iconColor: 'text-indigo-600',
-    badgeColor: 'bg-indigo-500',
+    grad: 'from-blue-500 to-blue-500',
+    text: 'text-blue-600',
+    iconBg: 'bg-blue-50',
+    iconColor: 'text-blue-600',
+    badgeColor: 'bg-blue-500',
     placeholder: 'Enter your email'
   },
 ]
-
-function Particles() {
-  const particles = Array.from({ length: 22 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 5 + 2,
-    duration: Math.random() * 10 + 7,
-    delay: Math.random() * 5,
-  }))
-
-  return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {particles.map(p => (
-        <motion.div
-          key={p.id}
-          className="absolute rounded-full bg-indigo-200/40 blur-sm"
-          style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size }}
-          animate={{ y: [-25, 25, -25], opacity: [0.15, 0.5, 0.15] }}
-          transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      ))}
-    </div>
-  )
-}
 
 export default function Login() {
   const [step, setStep] = useState('role')
@@ -150,49 +120,80 @@ export default function Login() {
   const progress = step === 'role' ? 50 : 100
 
   return (
-    <div className="min-h-screen flex flex-col portal-bg login-bg relative overflow-x-hidden">
-      <div className="bg-mesh" />
-      <Particles />
+    <div className="min-h-screen relative overflow-hidden bg-[#0b1220] text-slate-900">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-40 -top-40 h-[540px] w-[540px] rounded-full bg-blue-500/20 blur-[120px]" />
+        <div className="absolute right-[-12%] top-[8%] h-[480px] w-[480px] rounded-full bg-teal-400/20 blur-[130px]" />
+        <div className="absolute bottom-[-22%] left-[28%] h-[560px] w-[560px] rounded-full bg-orange-400/15 blur-[150px]" />
+        <div className="absolute inset-0 opacity-[0.16]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '56px 56px' }} />
+      </div>
 
-      {/* Brand header */}
-      <header className="relative z-10 flex flex-col items-center text-center px-6 pt-6 pb-6 lg:pt-10 lg:pb-8">
-        <motion.img
-          src={collegoLogo}
-          alt="Collego - Campus. Reimagined."
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          style={{ height: 'clamp(112px, 17vh, 164px)' }}
-          className="w-auto select-none drop-shadow-[0_14px_30px_rgba(15,23,42,0.12)]"
-          draggable={false}
-        />
-        <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-          The Future of{' '}
-          <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 bg-clip-text text-transparent">
-            College Management
-          </span>
-        </h1>
-      </header>
-
-      {/* Centered sign-in */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-6 pb-10">
-        <div className="w-full max-w-[440px]">
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="login-card relative rounded-[2rem] overflow-hidden bg-white border border-white/60 shadow-2xl shadow-slate-900/5 backdrop-blur-md"
-          >
-            <div className="h-1 bg-slate-100">
-              <motion.div
-                className="h-full rounded-r-full"
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.5, ease: 'easeInOut' }}
-                style={{ background: 'linear-gradient(90deg, #6366f1, #8b5cf6)' }}
-              />
+      <div className="relative z-10 min-h-screen flex">
+        <aside className="hidden lg:flex w-[46%] xl:w-[50%] flex-col justify-between p-10 xl:p-14">
+          <div>
+            <motion.img
+              src={collegoLogo}
+              alt="Collego"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="h-16 w-auto select-none drop-shadow-[0_14px_30px_rgba(15,23,42,0.35)]"
+              draggable={false}
+            />
+            <div className="mt-14 max-w-lg">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200 backdrop-blur">
+                One campus. One system.
+              </span>
+              <h1 className="mt-5 text-4xl xl:text-5xl font-extrabold leading-tight text-white">
+                College operations,
+                <br />
+                <span className="bg-gradient-to-r from-blue-300 via-teal-300 to-orange-200 bg-clip-text text-transparent">made simple.</span>
+              </h1>
+              <p className="mt-5 text-sm xl:text-base leading-relaxed text-slate-300">
+                Attendance, internal marks, documents, placements and daily administration - connected in one professional workspace for students, faculty and administrators.
+              </p>
             </div>
+          </div>
 
-            <div className="p-8 lg:p-10">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <ChartLine size={22} weight="duotone" className="text-blue-300" />
+              <p className="mt-3 text-xs font-semibold text-white">Live insights</p>
+              <p className="mt-1 text-[10px] text-slate-300">Attendance & marks at a glance</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <UsersThree size={22} weight="duotone" className="text-teal-300" />
+              <p className="mt-3 text-xs font-semibold text-white">Three portals</p>
+              <p className="mt-1 text-[10px] text-slate-300">Built for every role</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <Shield size={22} weight="duotone" className="text-orange-200" />
+              <p className="mt-3 text-xs font-semibold text-white">Secure access</p>
+              <p className="mt-1 text-[10px] text-slate-300">Role-based sign in</p>
+            </div>
+          </div>
+        </aside>
+
+        <main className="flex-1 flex items-center justify-center px-5 py-10 sm:px-8 lg:px-10">
+          <div className="w-full max-w-[460px]">
+            <div className="mb-6 flex justify-center lg:hidden">
+              <img src={collegoLogo} alt="Collego" className="h-14 w-auto" />
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.5 }}
+              className="relative overflow-hidden rounded-[28px] border border-white/70 bg-white/95 shadow-2xl shadow-slate-950/30 backdrop-blur-xl"
+            >
+              <div className="h-1 bg-slate-100">
+                <motion.div
+                  className="h-full rounded-r-full"
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 0.5, ease: 'easeInOut' }}
+                  style={{ background: 'linear-gradient(90deg, #2563eb, #0d9488, #ea580c)' }}
+                />
+              </div>
+              <div className="p-7 sm:p-9">
               <AnimatePresence mode="wait">
 
                 {/* STEP 1: Role Selection */}
@@ -222,7 +223,7 @@ export default function Login() {
                               'relative flex flex-col items-center gap-3 p-4 rounded-2xl border-2 transition-all duration-300 focus:outline-none group',
                               isActive
                                 ? `${cn(role.iconBg, role.badgeColor.replace('bg-', 'border-'))}`
-                                : 'border-slate-300/80 hover:border-indigo-400 bg-white/70 hover:bg-indigo-50/70'
+                                : 'border-slate-300/80 hover:border-blue-400 bg-white/70 hover:bg-blue-50/70'
                             )}
                           >
                             {isActive && (
@@ -235,7 +236,7 @@ export default function Login() {
                                 <CheckCircle2 size={10} className="text-white" />
                               </motion.div>
                             )}
-                            <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center transition-all', isActive ? role.iconBg : 'bg-white border border-slate-300/80 group-hover:border-indigo-400')}>
+                            <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center transition-all', isActive ? role.iconBg : 'bg-white border border-slate-300/80 group-hover:border-blue-400')}>
                               <Icon size={20} className={isActive ? role.iconColor : 'text-slate-400 group-hover:text-slate-500'} />
                             </div>
                             <div className="text-center">
@@ -376,7 +377,7 @@ export default function Login() {
                         <button
                           type="button"
                           onClick={openForgotPassword}
-                          className="text-xs text-indigo-600 hover:text-indigo-700 font-medium hover:underline"
+                          className="text-xs text-blue-600 hover:text-blue-700 font-medium hover:underline"
                         >
                           Forgot password?
                         </button>
@@ -390,8 +391,8 @@ export default function Login() {
                               activeRole?.id === 'STUDENT'
                                 ? 'login-submit-emerald'
                                 : activeRole?.id === 'FACULTY'
-                                  ? 'login-submit-violet'
-                                  : 'login-submit-indigo'
+                                  ? 'login-submit-teal'
+                                  : 'login-submit-blue'
                             )}
                           >
                             {loading ? (
@@ -481,7 +482,7 @@ export default function Login() {
                         </p>
                         <button
                           onClick={() => { setStep('credentials'); setForgotStep('email'); setForgotIdentifier(''); setError('') }}
-                          className="w-full py-3 rounded-xl text-xs text-indigo-600 font-medium hover:bg-indigo-50 transition-colors border border-slate-300/80 hover:border-indigo-300"
+                          className="w-full py-3 rounded-xl text-xs text-blue-600 font-medium hover:bg-blue-50 transition-colors border border-slate-300/80 hover:border-blue-300"
                         >
                           Back to Sign In
                         </button>
@@ -495,10 +496,11 @@ export default function Login() {
           </motion.div>
 
           <p className="text-center text-slate-400 text-xs mt-8">
-            (c) {new Date().getFullYear()} Collego - AI-Powered College ERP
+            (c) {new Date().getFullYear()} Collego - College ERP
           </p>
         </div>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

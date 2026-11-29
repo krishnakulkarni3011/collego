@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, RefreshCw, Search, Trophy, X } from 'lucide-react'
+import { Check, ArrowsClockwise as RefreshCw, MagnifyingGlass as Search, Trophy, X } from '@phosphor-icons/react'
 import { Panel, EmptyState } from './PortalUI'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -66,8 +66,8 @@ export function PlacedStudentsPanel({ users = [], departments = [], showMsg }) {
           <div className="flex items-center justify-between gap-3 mb-3">
             <p className="text-xs font-semibold text-slate-700">Select students <Badge variant="secondary" className="ml-1">{selected.length}</Badge></p>
             <div className="flex items-center gap-3">
-              {query && <button onClick={() => setQuery('')} className="text-[11px] text-indigo-600 hover:underline">Clear search</button>}
-              {selected.length > 0 && <button onClick={() => setSelected([])} className="text-[11px] text-indigo-600 hover:underline">Clear selection</button>}
+              {query && <button onClick={() => setQuery('')} className="text-[11px] text-blue-600 hover:underline">Clear search</button>}
+              {selected.length > 0 && <button onClick={() => setSelected([])} className="text-[11px] text-blue-600 hover:underline">Clear selection</button>}
             </div>
           </div>
           <div className="relative mb-2">
@@ -78,8 +78,8 @@ export function PlacedStudentsPanel({ users = [], departments = [], showMsg }) {
             {filtered.length === 0 ? (
               <p className="p-4 text-center text-xs text-slate-400">No students found.</p>
             ) : filtered.map(s => (
-              <button key={s.id} onClick={() => toggle(s.id)} className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-white transition-colors ${selected.includes(s.id) ? 'bg-indigo-50/70' : ''}`}>
-                <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${selected.includes(s.id) ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300'}`}>
+              <button key={s.id} onClick={() => toggle(s.id)} className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-white transition-colors ${selected.includes(s.id) ? 'bg-blue-50/70' : ''}`}>
+                <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${selected.includes(s.id) ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}`}>
                   {selected.includes(s.id) && <Check size={12} />}
                 </span>
                 <span className="min-w-0 flex-1">

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { confirmAction } from '../common/ConfirmDialog.jsx'
-import { GraduationCap, RefreshCw, ArrowUpRight, Check, AlertTriangle } from 'lucide-react'
+import { GraduationCap, ArrowsClockwise as RefreshCw, ArrowUpRight, Check, Warning as AlertTriangle } from '@phosphor-icons/react'
 import { PageTitle, Panel, EmptyState, Spinner } from './PortalUI'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -157,7 +157,7 @@ export function PromotionTab({ semesters = [], showMsg }) {
         </div>
       )}
 
-      <Panel title="Promotion history" icon={GraduationCap} accent="violet">
+      <Panel title="Promotion history" icon={GraduationCap} accent="teal">
         {history.length === 0 ? (
           <p className="text-xs text-slate-400">No promotion batches yet.</p>
         ) : (
