@@ -1,10 +1,9 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { WarningCircle as AlertCircle, ArrowLeft, CheckCircle as CheckCircle2, Eye, EyeSlash as EyeOff, Lock, ArrowsClockwise as RefreshCw } from '@phosphor-icons/react'
 import { authService } from '../services/authService'
 import { Button } from '../components/ui/button'
-import collegoLogo from '../assets/brand/collego-logo.png'
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()
@@ -47,21 +46,14 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#0b1220] flex items-center justify-center px-4 py-10">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-blue-500/20 blur-[120px]" />
-        <div className="absolute right-[-15%] bottom-[-10%] h-[520px] w-[520px] rounded-full bg-teal-400/20 blur-[140px]" />
-        <div className="absolute left-[35%] top-[55%] h-[420px] w-[420px] rounded-full bg-orange-400/15 blur-[130px]" />
-      </div>
+    <div className="min-h-screen portal-bg login-bg relative overflow-hidden flex items-center justify-center px-4 py-10">
+      <div className="bg-mesh" />
       <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.4 }}
-        className="relative z-10 w-full max-w-md rounded-[28px] border border-white/70 bg-white/95 p-7 sm:p-8 shadow-2xl shadow-slate-950/30 backdrop-blur-xl"
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="relative z-10 w-full max-w-md glass-card border border-white/60 p-7 sm:p-8"
       >
-        <div className="mb-6 flex justify-center">
-          <img src={collegoLogo} alt="Collego" className="h-14 w-auto" />
-        </div>
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
             <Lock size={19} />
