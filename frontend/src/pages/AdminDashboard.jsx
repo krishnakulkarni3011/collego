@@ -32,7 +32,7 @@ import { timeAgo } from '../lib/time'
 const fmtNum = (n, dp = 1) => (n == null ? '-' : Number(n).toFixed(dp))
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'
 
-const PIE_COLORS = ['#2563eb', '#0d9488', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6']
+const PIE_COLORS = ['#2563eb', '#0d9488', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#f97316', '#0f766e']
 const RANK_COLORS = ['#f59e0b', '#94a3b8', '#cd7f32', '#0ea5e9', '#0ea5e9']
 const NOTICE_TYPES = {
   ACADEMIC: { variant: 'info', label: 'Academic' },
@@ -69,7 +69,7 @@ const NAV_SECTIONS = [
 ]
 
 // --- Overview Tab --------------------------------------------------------------
-function OverviewTab({ overview, deptReports, attendanceSummary, placementStats, insights, semesters, onTabChange, onSemesterChange }) {
+function OverviewTab({ overview, deptReports, attendanceSummary, placementStats, placementNotices = [], exams = [], insights, semesters, onTabChange, onSemesterChange }) {
   const now = new Date()
   const hour = now.getHours()
   const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening'
@@ -87,6 +87,18 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
   const topPerformers = insights?.topPerformers || []
   const recentNotices = insights?.recentNotices || []
   const upcomingEvents = insights?.upcomingEvents || []
+
+  const today = new Date().toISOString().split('T')[0]
+  const upcomingDrives = (placementNotices || [])
+    .filter(n => n.active && (!n.driveDate || n.driveDate >= today))
+    .sort((a, b) => new Date(a.driveDate || 0) - new Date(b.driveDate || 0))
+    .slice(0, 3)
+
+  const examTypeLabel = { MID_TERM: 'Mid-term', END_SEMESTER: 'End semester', PRACTICAL: 'Practical', INTERNAL: 'Internal' }
+  const publishedExams = (exams || [])
+    .filter(e => e.status === 'PUBLISHED' && (!e.startDate || e.startDate.slice(0, 10) >= today))
+    .sort((a, b) => new Date(a.startDate || 0) - new Date(b.startDate || 0))
+    .slice(0, 3)
 
   const quickActions = [
     { icon: GraduationCap, label: 'Manage Students', tab: 'academics', accent: 'blue', grad: 'from-blue-500 to-cyan-500' },
@@ -155,7 +167,71 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
           )}
         </Panel>
 
-              </div>
+        <Panel
+          title="Upcoming Placement Drives"
+          icon={Briefcase}
+          accent="emerald"
+          className="xl:col-span-5"
+          bodyClassName="max-h-[270px] overflow-y-auto scrollbar-hide -mt-1"
+          action={<button onClick={() => onTabChange('placements')} className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 bg-emerald-50/50 hover:bg-emerald-100 px-2 py-1 rounded-lg transition-colors">View All</button>}
+        >
+          {upcomingDrives.length === 0 ? (
+            <div className="flex items-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-3 py-3 text-[11px] text-slate-500">
+              <Briefcase size={14} className="text-slate-400" /> No upcoming drives
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {upcomingDrives.map(n => (
+                <button key={n.id} onClick={() => onTabChange('placements')}
+                  className="w-full flex items-center gap-2.5 rounded-xl border border-white/60 bg-white/70 px-3 py-2.5 text-left hover:bg-white transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                    <Briefcase size={15} className="text-emerald-600" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold text-slate-800 truncate">{n.title}</span>
+                    <span className="block text-[10px] text-slate-400 truncate">{n.companyName || 'Placement drive'}</span>
+                  </span>
+                  <Badge variant="success" className="shrink-0 text-[9px]">{n.driveDate ? fmtDate(n.driveDate) : 'Upcoming'}</Badge>
+                </button>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <Panel
+          title="Upcoming Exams"
+          icon={BookMarked}
+          accent="blue"
+          className="xl:col-span-4"
+          bodyClassName="max-h-[270px] overflow-y-auto scrollbar-hide -mt-1"
+          action={<button onClick={() => onTabChange('examinations')} className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50/50 hover:bg-blue-100 px-2 py-1 rounded-lg transition-colors">View All</button>}
+        >
+          {publishedExams.length === 0 ? (
+            <div className="flex items-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-3 py-3 text-[11px] text-slate-500">
+              <BookMarked size={14} className="text-slate-400" /> No published exams
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {publishedExams.map(e => (
+                <button key={e.id} onClick={() => onTabChange('examinations')}
+                  className="w-full flex items-center gap-2.5 rounded-xl border border-white/60 bg-white/70 px-3 py-2.5 text-left hover:bg-white transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                    <BookMarked size={15} className="text-blue-600" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold text-slate-800 truncate">{e.name}</span>
+                    <span className="block text-[10px] text-slate-400 truncate">{examTypeLabel[e.examType] || e.examType || 'Exam'} - Published</span>
+                  </span>
+                  <Badge variant="info" className="shrink-0 text-[9px]">{e.startDate ? fmtDate(e.startDate) : 'Scheduled'}</Badge>
+                </button>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+      </div>
 
       {/* Notices / performers / quick actions */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -1479,6 +1555,7 @@ export default function AdminDashboard() {
   const [attendanceSummary, setAttendanceSummary] = useState([])
   const [placementStats, setPlacementStats] = useState(null)
   const [placementNotices, setPlacementNotices] = useState([])
+  const [exams, setExams] = useState([])
   const [insights, setInsights] = useState(null)
   const [semesters, setSemesters] = useState([])
   const [importResult, setImportResult] = useState(null)
@@ -1495,7 +1572,7 @@ export default function AdminDashboard() {
   }, [])
 
   const loadAll = useCallback(async () => {
-    const [ovRes, usRes, dpRes, drRes, srRes, asRes, psRes, pnRes, inRes, semRes, bcRes] = await Promise.allSettled([
+    const [ovRes, usRes, dpRes, drRes, srRes, asRes, psRes, pnRes, inRes, semRes, bcRes, exRes] = await Promise.allSettled([
       api.get('/api/admin/overview'),
       api.get('/api/admin/users'),
       api.get('/api/departments'),
@@ -1507,6 +1584,7 @@ export default function AdminDashboard() {
       api.get('/api/admin/dashboard/insights'),
       api.get('/api/semesters'),
       api.get('/api/admin/broadcasts'),
+      api.get('/api/admin/exams'),
     ])
     if (ovRes.status === 'fulfilled') setOverview(ovRes.value.data)
     if (usRes.status === 'fulfilled') setUsers(Array.isArray(usRes.value.data) ? usRes.value.data : usRes.value.data?.content || [])
@@ -1519,6 +1597,7 @@ export default function AdminDashboard() {
     if (inRes.status === 'fulfilled') setInsights(inRes.value.data)
     if (semRes.status === 'fulfilled') setSemesters(Array.isArray(semRes.value.data) ? semRes.value.data : [])
     if (bcRes.status === 'fulfilled') setBroadcasts(Array.isArray(bcRes.value.data) ? bcRes.value.data : [])
+    if (exRes.status === 'fulfilled') setExams(Array.isArray(exRes.value.data) ? exRes.value.data : [])
   }, [])
 
   const handleSemesterChange = async (semId) => {
@@ -1686,7 +1765,7 @@ export default function AdminDashboard() {
 
   const renderTab = () => {
     switch (activeTab) {
-      case 'overview': return <OverviewTab overview={overview} deptReports={deptReports} attendanceSummary={attendanceSummary} placementStats={placementStats} insights={insights} semesters={semesters} onTabChange={setActiveTab} onSemesterChange={handleSemesterChange} />
+      case 'overview': return <OverviewTab overview={overview} deptReports={deptReports} attendanceSummary={attendanceSummary} placementStats={placementStats} placementNotices={placementNotices} exams={exams} insights={insights} semesters={semesters} onTabChange={setActiveTab} onSemesterChange={handleSemesterChange} />
       case 'academics': return <AcademicsTab users={users} departments={departments} overview={overview} semesters={semesters} deptReports={deptReports} onCreateUser={onCreateUser} onEditUser={onEditUser} onToggleActive={onToggleActive} onReviewResume={onReviewResume} onCsvImport={onCsvImport} importResult={importResult} onCreateDepartment={onCreateDepartment} />
       case 'examinations': return <ExamsAdminTab showMsg={showMsg} />
       case 'placements': return <PlacementsTab placementStats={placementStats} notices={placementNotices} departments={departments} users={users} showMsg={showMsg} onCreatePlacement={onCreatePlacement} onDeactivatePlacement={onDeactivatePlacement} onCreatePlacedStudents={onCreatePlacedStudents} />
