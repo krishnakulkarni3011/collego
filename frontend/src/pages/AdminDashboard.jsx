@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { SquaresFour as LayoutDashboard, Users, BookOpen, Clipboard as ClipboardCheck, Medal as Award, CurrencyDollar as DollarSign, Buildings as Building2, Books as Library, Sparkle as Sparkles, ChartBar as BarChart3, Gear as Settings, Question as HelpCircle, Plus, GraduationCap, Megaphone, FileText, CheckCircle as CheckCircle2, Clock, MapPin, Pulse as Activity, BookmarkSimple as BookMarked, Briefcase, X, ArrowsClockwise as RefreshCw, Upload, PencilSimple as Edit, Power, Funnel as Filter, Trophy, TrendUp as TrendingUp, XCircle, Wallet, House as Home, Bank as Landmark, Download, UsersThree as UsersRound, CalendarBlank as CalendarDays, Scroll as ScrollText, Stack as Layers, CaretRight as ChevronRight, ArrowLeft, PaperPlaneTilt as Send, Paperclip, Eye } from '@phosphor-icons/react'
+import { SquaresFour as LayoutDashboard, Users, BookOpen, Clipboard as ClipboardCheck, Medal as Award, CurrencyDollar as DollarSign, Buildings as Building2, Books as Library, Sparkle as Sparkles, ChartBar as BarChart3, Gear as Settings, Plus, GraduationCap, Megaphone, FileText, CheckCircle as CheckCircle2, Clock, MapPin, Pulse as Activity, BookmarkSimple as BookMarked, Briefcase, X, ArrowsClockwise as RefreshCw, Upload, PencilSimple as Edit, Power, Funnel as Filter, Trophy, TrendUp as TrendingUp, XCircle, Wallet, House as Home, Bank as Landmark, Download, UsersThree as UsersRound, CalendarBlank as CalendarDays, Scroll as ScrollText, Stack as Layers, CaretRight as ChevronRight, ArrowLeft, PaperPlaneTilt as Send, Paperclip, Eye } from '@phosphor-icons/react'
 import {
   BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer,
@@ -10,7 +10,6 @@ import { authService } from '../services/authService'
 import api from '../services/api'
 import { downloadFile, previewFile } from '../lib/download'
 import { SettingsTab } from '../components/dashboard/SettingsTab'
-import { HelpTab } from '../components/dashboard/HelpTab'
 import { ExamsAdminTab } from '../components/dashboard/ExamsAdminTab'
 import { PromotionTab } from '../components/dashboard/PromotionTab'
 import { GraduatedStudentsTab } from '../components/dashboard/GraduatedStudentsTab'
@@ -63,7 +62,6 @@ const NAV_SECTIONS = [
       { id: 'promotion', label: 'Semester Promotion', icon: GraduationCap },
       { id: 'graduatedStudents', label: 'Graduated Students', icon: GraduationCap },
       { id: 'settings', label: 'Settings', icon: Settings },
-      { id: 'help', label: 'Help & Support', icon: HelpCircle },
     ],
   },
 ]
@@ -122,14 +120,12 @@ function OverviewTab({ overview, deptReports, attendanceSummary, placementStats,
       />
 
       {/* Stat cards row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <StatCard index={0} label="Total Students" value={overview?.totalStudents ?? 0} icon={GraduationCap} accent="blue"
           sub={`across ${overview?.totalDepartments ?? 0} departments`} onClick={() => onTabChange('academics')} glow />
         <StatCard index={1} label="Faculty Members" value={overview?.totalFaculty ?? 0} icon={UsersRound} accent="teal"
           sub={`${overview?.totalSections ?? 0} sections running`} onClick={() => onTabChange('academics')} glow />
-        <StatCard index={2} label="Average Attendance" value={overview?.overallAverageAttendance ?? 0} decimals={1} suffix="%" icon={ClipboardCheck} accent="emerald"
-          sub="college-wide average" glow />
-        <StatCard index={3} label="Placed Students" value={placementStats?.studentsPlaced ?? 0} icon={Trophy} accent="amber"
+        <StatCard index={2} label="Placed Students" value={placementStats?.studentsPlaced ?? 0} icon={Trophy} accent="amber"
           sub={`${placementStats?.totalOffersExtended ?? 0} offers extended`} onClick={() => onTabChange('placements')} glow />
       </div>
 
@@ -701,21 +697,6 @@ function AcademicsTab({
         </motion.div>
       )}
 
-      <div className="glass-card p-5 border border-white/60">
-        <h3 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2"><CalendarDays size={14} className="text-teal-500" /> Semesters</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
-          {(semesters || []).map(s => (
-            <div key={s.id} className="flex items-center justify-between p-3 rounded-xl border border-white/60 bg-white/70">
-              <div>
-                <p className="text-sm font-semibold text-slate-800">{s.name}</p>
-                <p className="text-[11px] text-slate-400">{s.academicYear}</p>
-              </div>
-              <Badge variant={s.active ? 'success' : 'secondary'}>{s.active ? 'Active' : 'Inactive'}</Badge>
-            </div>
-          ))}
-          {(!semesters || semesters.length === 0) && <p className="text-xs text-slate-400">No semesters configured.</p>}
-        </div>
-      </div>
     </>
   )
 
@@ -1517,7 +1498,6 @@ const COMING_SOON = {
   library: { title: 'Library', icon: Landmark, accent: 'blue', copy: 'Book catalogue, issue and return workflow, fines and resource reservations.' },
   aiAssistant: { title: 'AI Assistant', icon: Sparkles, accent: 'teal', copy: 'AI-powered insights, risk detection, smart search and automated decision support are available across portals.' },
   settings: { title: 'System Settings', icon: Settings, accent: 'blue', copy: 'Configure roles, permissions, academic sessions, notifications and system preferences.' },
-  help: { title: 'Help & Support', icon: HelpCircle, accent: 'emerald', copy: 'Documentation, FAQs and support contacts for administrators and staff.' },
 }
 
 function ComingSoonTab({ id }) {
@@ -1609,6 +1589,8 @@ export default function AdminDashboard() {
   }
 
   const onCreateUser = async (payload) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: `Create ${payload.role} account for ${payload.email}? Login details will be sent immediately.`, confirmLabel: 'Create', tone: 'info' })) return false
+
     try {
       await api.post('/api/admin/users', payload)
       showMsg(`User created - login details sent to ${payload.email}`)
@@ -1622,6 +1604,8 @@ export default function AdminDashboard() {
   }
 
   const onCreateDepartment = async (payload) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: `Add department '${payload.name}'?`, confirmLabel: 'Add', tone: 'info' })) return false
+
     try {
       await api.post('/api/admin/departments', payload)
       showMsg(`Department '${payload.name}' added with empty Students and Faculty sections`)
@@ -1635,6 +1619,8 @@ export default function AdminDashboard() {
   }
 
   const onEditUser = async (id, payload) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Save these changes to the user account?', confirmLabel: 'Save', tone: 'info' })) return false
+
     try {
       await api.put(`/api/admin/users/${id}`, payload)
       showMsg('User updated successfully')
@@ -1665,6 +1651,8 @@ export default function AdminDashboard() {
   }
 
   const handleSendBroadcast = async (payload, file) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: `Send "${payload.title}" to the selected audience?`, confirmLabel: 'Send', tone: 'info' })) return false
+
     try {
       if (file) {
         const fd = new FormData()
@@ -1685,6 +1673,8 @@ export default function AdminDashboard() {
   }
 
   const onReviewResume = async (facultyProfileId, approve, note) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: approve ? 'Approve this resume?' : 'Reject this resume?', confirmLabel: approve ? 'Approve' : 'Reject', tone: approve ? 'info' : 'danger' })) return false
+
     try {
       await api.put(`/api/admin/faculty/${facultyProfileId}/resume/${approve ? 'approve' : 'reject'}`, approve ? undefined : { note })
       showMsg(approve ? 'Resume approved' : 'Resume rejected')
@@ -1698,6 +1688,8 @@ export default function AdminDashboard() {
   }
 
   const onCreatePlacement = async ({ file, ...payload }) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: `Publish the placement drive "${payload.title}"?`, confirmLabel: 'Publish', tone: 'info' })) return false
+
     const fd = new FormData()
     Object.entries(payload).forEach(([key, value]) => {
       if (value !== '' && value !== null && value !== undefined) fd.append(key, value)
@@ -1715,6 +1707,8 @@ export default function AdminDashboard() {
   }
 
   const onCreatePlacedStudents = async (payload) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: `Record ${payload.studentIds?.length || 0} placed student(s) for ${payload.companyName}?`, confirmLabel: 'Record', tone: 'info' })) return false
+
     try {
       await api.post('/api/placement/placed-students', {
         studentIds: payload.studentIds,
@@ -1776,7 +1770,6 @@ export default function AdminDashboard() {
       case 'announcements': return <NoticesTab broadcasts={broadcasts} insights={insights} />
       case 'events': return <AdminEventsTab showMsg={showMsg} />
       case 'settings': return <SettingsTab showMsg={showMsg} accent="blue" />
-      case 'help': return <HelpTab accent="blue" />
       default: return null
     }
   }

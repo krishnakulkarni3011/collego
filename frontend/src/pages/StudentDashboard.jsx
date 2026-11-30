@@ -1520,6 +1520,7 @@ export default function StudentDashboard() {
   }, [showMsg])
 
   const handleSubmitAssignment = useCallback(async (assignmentId, file, note) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Submit this assignment now? Check your file and note before continuing.', confirmLabel: 'Submit', tone: 'info' })) return
     const fd = new FormData()
     if (file) fd.append('file', file)
     if (note) fd.append('note', note)
@@ -1662,7 +1663,7 @@ export default function StudentDashboard() {
       case 'aiAssistant': return <AiAssistantTab overall={overall} />
       case 'aiResumeAnalyzer': return <AiResumeAnalyzerTab />
       case 'settings': return <SettingsTab showMsg={showMsg} accent="blue" />
-      case 'help': return <HelpTab accent="blue" />
+      case 'help': return <HelpTab accent="blue" audience="student" />
       default: return null
     }
   }
