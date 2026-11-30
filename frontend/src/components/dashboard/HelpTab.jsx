@@ -2,14 +2,14 @@ import { Question as HelpCircle, Envelope as Mail, Phone, MapPin, Key as KeyRoun
 import { PageTitle } from './PortalUI'
 import { Badge } from '../ui/badge'
 
-const FAQS = [
+const STUDENT_FAQS = [
   {
     q: 'How can I check my marks?',
     a: 'Open the Marks tab to view your internal assessment and assignment marks.',
   },
   {
-    q: 'How can I apply for revaluation or challenge valuation?',
-    a: 'Contact the examination section and follow the official application procedure within the prescribed deadline.',
+    q: 'How do I view my exam schedule?',
+    a: 'Open the Examinations tab and expand a published exam to see your paper dates and times.',
   },
   {
     q: 'How can I check my internal assessment marks?',
@@ -20,8 +20,39 @@ const FAQS = [
     a: 'Contact the concerned subject faculty and report the discrepancy for correction.',
   },
   {
-    q: 'What documents are required for college admission?',
-    a: 'Typically, SSLC and PUC marks cards, transfer certificate, study certificates and other applicable documents are required.',
+    q: 'How do I submit an assignment?',
+    a: 'Open the Assignments tab, choose an assignment, and upload your file or record a physical submission.',
+  },
+]
+
+const FACULTY_FAQS = [
+  {
+    q: 'How do I assign a subject to my section?',
+    a: 'Use My Subject Assignments from the sidebar to assign a course, semester and section to your profile.',
+  },
+  {
+    q: 'How do I upload internal marks?',
+    a: 'Open My Sections, select the section, then use the Internal Marks tab to enter IA-1 or IA-2 marks.',
+  },
+  {
+    q: 'How do I record assignment marks?',
+    a: 'Open My Sections, select the section, then use the Assignment Marks tab to choose an assignment and save marks.',
+  },
+  {
+    q: 'How do I download the student performance PDF?',
+    a: 'Open My Sections, select the section, then use the Download PDF button at the top of the Student Performance tab.',
+  },
+  {
+    q: 'How do I create an assignment or study material?',
+    a: 'In your section, use the Assignments or Materials tabs to create an item and upload its attachment.',
+  },
+  {
+    q: 'How do I mark attendance for my section?',
+    a: 'In your section, open the Attendance tab, choose a date and mark each student present or absent.',
+  },
+  {
+    q: 'How do I check my invigilation duties?',
+    a: 'Open Invigilation Duties in the sidebar to see exams assigned to you and their schedules.',
   },
 ]
 
@@ -84,7 +115,8 @@ const SOCIAL_LINKS = [
   },
 ]
 
-export function HelpTab({ accent = 'blue' }) {
+export function HelpTab({ accent = 'blue', audience = 'faculty' }) {
+  const faqs = audience === 'student' ? STUDENT_FAQS : FACULTY_FAQS
   return (
     <div className="space-y-6">
       <PageTitle
@@ -102,7 +134,7 @@ export function HelpTab({ accent = 'blue' }) {
               <BookOpen size={15} className="text-blue-500" /> Frequently asked questions
             </h3>
             <div className="divide-y divide-white/50">
-              {FAQS.map((item, i) => (
+              {faqs.map((item, i) => (
                 <details key={i} className="group py-3" open={i === 0}>
                   <summary className="cursor-pointer list-none flex items-center justify-between gap-3">
                     <span className="text-sm font-medium text-slate-700">{item.q}</span>

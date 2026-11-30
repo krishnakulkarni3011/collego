@@ -74,8 +74,6 @@ const GLOBAL_NAV = [
   { id: 'invigilations', label: 'Invigilation Duties', icon: CalendarDays },
   { id: 'notices', label: 'Notices', icon: Megaphone },
   { id: 'newsletters', label: 'Newsletters', icon: Newspaper },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'help', label: 'Help & Support', icon: HelpCircle },
 ]
 
 const NAV_CATEGORY = {
@@ -85,7 +83,6 @@ const NAV_CATEGORY = {
 
 const SECTION_TABS = [
   { id: 'attendance', label: 'Attendance', icon: ClipboardCheck },
-  { id: 'studentDetails', label: 'Student Details', icon: Users },
   { id: 'internalMarks', label: 'Internal Marks', icon: BookMarked },
   { id: 'studentPerformance', label: 'Student Performance', icon: Users },
   { id: 'assignments', label: 'Assignments', icon: BookOpen },
@@ -217,7 +214,6 @@ function OverviewTab({ sections, overviewData, onSectionSelect, reminders = [], 
 function SectionHeader({ section, activeTab, onTabChange, onBack }) {
   const headerImage = {
     attendance: uiImages.classroom,
-    studentDetails: uiImages.groupStudy,
     internalMarks: uiImages.graduation,
     studentPerformance: uiImages.groupStudy,
     assignments: uiImages.groupStudy,
@@ -389,57 +385,6 @@ function AttendanceTab({
           </div>
         </div>
       )}
-    </div>
-  )
-}
-
-// --- Internal Marks Tab ------------------------------------------------------
-function StudentDetailsTab({ section, onDownload, loading }) {
-  return (
-    <div className="space-y-6">
-      <div className="glass-card p-6 border border-white/60 flex flex-col sm:flex-row sm:items-center gap-5">
-        <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-          <Users size={24} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold text-slate-900">Student details - {section.courseName}</h3>
-          <p className="text-sm text-slate-500 mt-1">
-            Download the PDF roster for Section {section.sectionName} ({section.semesterName}, {section.enrolledStudents} students).
-          </p>
-        </div>
-        <Button variant="gradient" onClick={() => onDownload(section)} disabled={loading} className="shrink-0">
-          {loading
-            ? <><RefreshCw size={14} className="animate-spin" /> Preparing...</>
-            : <><Download size={14} /> Download PDF</>}
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="glass-card p-5 border border-white/60">
-          <h4 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2">
-            <ClipboardList size={14} className="text-teal-600" /> Included in the PDF
-          </h4>
-          <ul className="space-y-2 text-xs text-slate-500">
-            {['Enrollment number and student name', 'Email address and phone number', 'Department, semester and academic year', 'Section, admission year and CR status'].map(item => (
-              <li key={item} className="flex items-start gap-2">
-                <CheckCircle2 size={12} className="text-emerald-500 mt-0.5 shrink-0" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="glass-card p-5 border border-white/60">
-          <h4 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2">
-            <BookOpen size={14} className="text-teal-600" /> Section summary
-          </h4>
-          <div className="space-y-2 text-xs text-slate-500">
-            <p><span className="font-semibold text-slate-700">Course:</span> {section.courseName} ({section.courseCode})</p>
-            <p><span className="font-semibold text-slate-700">Section:</span> {section.sectionName}</p>
-            <p><span className="font-semibold text-slate-700">Semester:</span> {section.semesterName}</p>
-            <p><span className="font-semibold text-slate-700">Students:</span> {section.enrolledStudents}</p>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }
@@ -660,10 +605,16 @@ function AssignmentMarksTab({
 }
 
 // --- Student Performance Tab -------------------------------------------------
-function StudentPerformanceTab({ data, loading }) {
+function StudentPerformanceTab({ data, loading, onDownload, section, downloading }) {
   return (
     <div className="space-y-6">
-      <PageTitle icon={Users} title="Student Performance" subtitle="Attendance and internal marks per student." accent="emerald" image={uiImages.groupStudy} imageAlt="Students collaborating" />
+      <PageTitle icon={Users} title="Student Performance" subtitle="Attendance, internal marks and assignment marks per student." accent="emerald" image={uiImages.groupStudy} imageAlt="Students collaborating"
+        actions={
+          <Button variant="gradient" size="sm" onClick={() => onDownload(section)} disabled={downloading}>
+            {downloading ? <><RefreshCw size={13} className="animate-spin" /> Preparing...</> : <><Download size={13} /> Download PDF</>}
+          </Button>
+        }
+      />
       {loading ? (
         <div className="flex justify-center py-16"><Spinner color="teal" /></div>
       ) : (
@@ -2238,6 +2189,8 @@ export default function FacultyDashboard() {
   }, [])
 
   const handleUploadCareerResume = async (file) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Upload this resume for approval?', confirmLabel: 'Upload', tone: 'info' })) return
+
     const fd = new FormData()
     fd.append('file', file)
     try {
@@ -2251,6 +2204,8 @@ export default function FacultyDashboard() {
   }
 
   const handleRemoveCareerResume = async () => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Remove your resume from review?', confirmLabel: 'Remove' })) return
+
     try {
       const res = await api.delete('/api/faculty/career-profile/resume')
       setCareerProfile(res.data)
@@ -2300,6 +2255,8 @@ export default function FacultyDashboard() {
   }
 
   const handleDeclareHoliday = async () => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Declare this date a holiday? Attendance will be blocked for the day.', confirmLabel: 'Declare', tone: 'info' })) return
+
     if (!selectedSection) return
     const note = window.prompt(
       `Declare ${fmtDate(attendanceDate)} as a holiday for this class?\n\nOptional note/reason:`, '')
@@ -2345,6 +2302,8 @@ export default function FacultyDashboard() {
   }
 
   const handleMarkAttendance = async () => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Save attendance for this date? Changes after saving need faculty correction.', confirmLabel: 'Save', tone: 'info' })) return
+
     setLoading(true)
     try {
       const res = await api.post('/api/faculty/attendance', { sectionId: selectedSection.sectionId, date: attendanceDate, records: attendanceRecords.map(r => ({ studentId: r.studentId, status: r.status })) })
@@ -2359,6 +2318,8 @@ export default function FacultyDashboard() {
   }
 
   const handleUploadInternalMarks = async () => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Upload these internal marks? Existing entries for this exam will be overwritten.', confirmLabel: 'Upload', tone: 'info' })) return
+
     const entries = marksEntries.filter(e => e.obtainedMarks !== '' && e.obtainedMarks !== null).map(e => ({ studentId: e.studentId, obtainedMarks: parseFloat(e.obtainedMarks) }))
     if (!entries.length) { showMsg('Enter marks for at least one student', 'error'); return }
     setLoading(true)
@@ -2431,6 +2392,8 @@ export default function FacultyDashboard() {
   }
 
   const handleUploadAssignmentMarks = async () => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Save these assignment marks? Already graded entries will be updated.', confirmLabel: 'Save', tone: 'info' })) return
+
     const entries = assignmentMarksEntries
       .filter(e => e.marks !== '' && e.marks !== null)
       .map(e => ({ studentId: e.studentId, marks: Number(e.marks) }))
@@ -2481,6 +2444,8 @@ export default function FacultyDashboard() {
   }, [selectedSection])
 
   const handleCreateAssignment = async (file) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Create this assignment for the selected section?', confirmLabel: 'Create', tone: 'info' })) return
+
     setLoading(true)
     try {
       const res = await api.post('/api/faculty/assignments', {
@@ -2513,6 +2478,8 @@ export default function FacultyDashboard() {
   }
 
   const handleCreateMaterial = async (file) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Upload this study material?', confirmLabel: 'Upload', tone: 'info' })) return
+
     setLoading(true)
     try {
       const res = await api.post('/api/faculty/materials', {
@@ -2549,10 +2516,10 @@ export default function FacultyDashboard() {
     if (!section) return
     setStudentDetailsLoading(true)
     try {
-      const fileName = `student-details-${section.courseCode || 'section'}-${section.sectionName || section.sectionId}.pdf`
+      const fileName = `student-performance-${section.courseCode || 'section'}-${section.sectionName || section.sectionId}.pdf`
       await downloadFile(`/api/faculty/sections/${section.sectionId}/students/pdf`, fileName)
     } catch (err) {
-      showMsg(err.response?.data?.message || 'Failed to download student details', 'error')
+      showMsg(err.response?.data?.message || 'Failed to download student performance', 'error')
     } finally {
       setStudentDetailsLoading(false)
     }
@@ -2566,6 +2533,8 @@ export default function FacultyDashboard() {
   }
 
   const handleUploadQP = async (file) => {
+    if (!await confirmAction({ title: 'Are you sure?', message: 'Upload this question paper for review?', confirmLabel: 'Upload', tone: 'info' })) return
+
     const sec = sections.find(s => s.sectionId === parseInt(qpSelectedSectionId))
     if (!sec) { showMsg('Please select a course/section', 'error'); throw new Error('No section') }
     if (!file) { showMsg('Please choose a question paper file', 'error'); throw new Error('No file') }
@@ -2691,6 +2660,10 @@ export default function FacultyDashboard() {
     }
   }, [activeTab])
 
+  const supportNav = [
+    { id: 'help', label: 'Help & Support', icon: HelpCircle },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ]
   const globalNavItems = [
     ...GLOBAL_NAV,
     ...(careerProfile?.isHod
@@ -2699,8 +2672,9 @@ export default function FacultyDashboard() {
           { id: 'hodTimetables', label: 'Class Timetables', icon: CalendarDays },
           { id: 'resumeApprovals', label: 'Resume Approvals', icon: ShieldCheck },
           { id: 'graduatedStudents', label: 'Graduated Students', icon: GraduationCap },
+          ...supportNav,
         ]
-      : []),
+      : supportNav),
   ]
   const navSections = [
     {
@@ -2737,7 +2711,7 @@ export default function FacultyDashboard() {
         case 'hodTimetables': return <HodTimetablesTab showMsg={showMsg} />
         case 'notices': return <NoticesTab title={noticeTitle} setTitle={setNoticeTitle} message={noticeMessage} setMessage={setNoticeMessage} type={noticeType} setType={setNoticeType} targetYear={noticeTargetYear} setTargetYear={setNoticeTargetYear} departmentName={facultyDepartmentName} onSubmit={handleDraftNotice} sentNotices={sentNotices} loading={loading} inbox={notifications} />
         case 'settings': return <SettingsTab showMsg={showMsg} accent="teal" />
-        case 'help': return <HelpTab accent="teal" />
+        case 'help': return <HelpTab accent="teal" audience="faculty" />
         case 'resumeApprovals': return <HodResumeApprovalsTab showMsg={showMsg} />
         case 'graduatedStudents': return <GraduatedStudentsTab endpoint="/api/faculty/hod/graduated-students" title="Department Graduates" />
         case 'newsletters': return <FacultyNewslettersTab showMsg={showMsg} isHod={careerProfile?.isHod} onDownload={handleDownload} />
@@ -2747,7 +2721,6 @@ export default function FacultyDashboard() {
     }
 
     switch (activeTab) {
-      case 'studentDetails': return <StudentDetailsTab section={selectedSection} onDownload={handleDownloadStudentDetails} loading={studentDetailsLoading} />
       case 'attendance': return <AttendanceTab
         attendanceDate={attendanceDate}
         setAttendanceDate={setAttendanceDate}
@@ -2762,7 +2735,7 @@ export default function FacultyDashboard() {
         onRemoveHoliday={handleRemoveHoliday}
       />
       case 'internalMarks': return <InternalMarksTab examName={examName} setExamName={setExamName} maxMarks={maxMarks} setMaxMarks={setMaxMarks} marksEntries={marksEntries} setMarksEntries={setMarksEntries} onSubmit={handleUploadInternalMarks} sectionMarks={sectionMarks} loading={loading} />
-      case 'studentPerformance': return <StudentPerformanceTab data={studentPerformance} loading={tabLoading} />
+      case 'studentPerformance': return <StudentPerformanceTab data={studentPerformance} loading={tabLoading} onDownload={handleDownloadStudentDetails} section={selectedSection} downloading={studentDetailsLoading} />
       case 'assignments': return <AssignmentsTab title={assignmentTitle} setTitle={setAssignmentTitle} desc={assignmentDesc} setDesc={setAssignmentDesc} dueDate={assignmentDueDate} setDueDate={setAssignmentDueDate} maxMarks={assignmentMaxMarks} setMaxMarks={setAssignmentMaxMarks} targetYear={assignmentTargetYear} setTargetYear={setAssignmentTargetYear} onSubmit={handleCreateAssignment} assignments={sectionAssignments} loading={loading} onDownload={handleDownload} showMsg={showMsg} />
       case 'assignmentMarks': return <AssignmentMarksTab assignments={sectionAssignments} selectedAssignmentId={assignmentMarksAssignmentId} setSelectedAssignmentId={handleAssignmentMarksSelect} entries={assignmentMarksEntries} setEntries={setAssignmentMarksEntries} onSubmit={handleUploadAssignmentMarks} sectionMarks={assignmentMarksRecorded} loading={loading} />
       case 'materials': return <MaterialsTab title={materialTitle} setTitle={setMaterialTitle} desc={materialDesc} setDesc={setMaterialDesc} type={materialType} setType={setMaterialType} targetYear={materialTargetYear} setTargetYear={setMaterialTargetYear} onSubmit={handleCreateMaterial} materials={sectionMaterials} loading={loading} onDownload={handleDownload} />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { confirmAction } from '../common/ConfirmDialog.jsx'
-import { BookmarkSimple as BookMarked, Plus, ArrowsClockwise as RefreshCw, Trash as Trash2, CalendarBlank as CalendarDays, MapPin, Users, CaretDown as ChevronDown, CaretUp as ChevronUp, CheckCircle as CheckCircle2, XCircle, ArrowUpRight, GraduationCap, Warning as AlertTriangle } from '@phosphor-icons/react'
+import { BookmarkSimple as BookMarked, Plus, ArrowsClockwise as RefreshCw, Trash as Trash2, CalendarBlank as CalendarDays, MapPin, Users, CaretDown as ChevronDown, CaretUp as ChevronUp, CheckCircle as CheckCircle2 } from '@phosphor-icons/react'
 import api from '../../services/api'
 import { PageTitle, Panel, StatCard, EmptyState, Spinner } from './PortalUI'
 import { Badge } from '../ui/badge'
@@ -24,7 +24,6 @@ export function ExamsAdminTab({ showMsg }) {
   const [sections, setSections] = useState([])
   const [semesters, setSemesters] = useState([])
   const [invigilators, setInvigilators] = useState([])
-  const [revaluations, setRevaluations] = useState([])
   const [loading, setLoading] = useState(true)
 
   const [showExamForm, setShowExamForm] = useState(false)
@@ -39,24 +38,20 @@ export function ExamsAdminTab({ showMsg }) {
   const [seatingId, setSeatingId] = useState(null)
   const [seating, setSeating] = useState([])
 
-  const [responses, setResponses] = useState({})
-  const [promotion, setPromotion] = useState({ fromSemesterId: '', toSemesterId: '', preview: null })
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [examRes, sectionRes, semesterRes, invigRes, revalRes] = await Promise.all([
+      const [examRes, sectionRes, semesterRes, invigRes] = await Promise.all([
         api.get('/api/admin/exams'),
         api.get('/api/sections'),
         api.get('/api/semesters'),
         api.get('/api/admin/exams/invigilators'),
-        api.get('/api/admin/exams/revaluations'),
       ])
       setExams(Array.isArray(examRes.data) ? examRes.data : [])
       setSections(Array.isArray(sectionRes.data) ? sectionRes.data : [])
       setSemesters(Array.isArray(semesterRes.data) ? semesterRes.data : [])
       setInvigilators(Array.isArray(invigRes.data) ? invigRes.data : [])
-      setRevaluations(Array.isArray(revalRes.data) ? revalRes.data : [])
     } catch {
       showMsg?.('Failed to load examination data', 'error')
     } finally {
@@ -193,51 +188,6 @@ export function ExamsAdminTab({ showMsg }) {
     }
   }
 
-  const resolveRevaluation = async (item, status) => {
-    try {
-      await api.put(`/api/admin/exams/revaluations/${item.id}`, {
-        status,
-        response: responses[item.id] || null,
-      })
-      showMsg?.(`Revaluation ${status.toLowerCase()}`)
-      const res = await api.get('/api/admin/exams/revaluations')
-      setRevaluations(Array.isArray(res.data) ? res.data : [])
-    } catch (err) {
-      showMsg?.(err.response?.data?.message || 'Failed to update request', 'error')
-    }
-  }
-
-  const previewPromotion = async () => {
-    if (!promotion.fromSemesterId || !promotion.toSemesterId) {
-      showMsg?.('Select both semesters', 'error')
-      return
-    }
-    try {
-      const res = await api.get('/api/admin/exams/promotion/preview', {
-        params: { fromSemesterId: promotion.fromSemesterId, toSemesterId: promotion.toSemesterId },
-      })
-      setPromotion(p => ({ ...p, preview: res.data }))
-    } catch (err) {
-      showMsg?.(err.response?.data?.message || 'Failed to preview promotion', 'error')
-    }
-  }
-
-  const runPromotion = async () => {
-    if (!promotion.preview) return
-    if (!await confirmAction({ title: 'Are you sure?', message: `Promote ${promotion.preview.eligibleCount} students from ${promotion.preview.fromSemester} to ${promotion.preview.toSemester}? This updates their semester and enrolments.`, confirmLabel: 'Confirm' })) return
-    try {
-      const res = await api.post('/api/admin/exams/promotion', null, {
-        params: { fromSemesterId: promotion.fromSemesterId, toSemesterId: promotion.toSemesterId },
-      })
-      showMsg?.(`${res.data.promoted} students promoted`)
-      setPromotion(p => ({ ...p, preview: null }))
-      await load()
-    } catch (err) {
-      showMsg?.(err.response?.data?.message || 'Promotion failed', 'error')
-    }
-  }
-
-  const pendingRevaluations = revaluations.filter(r => r.status === 'PENDING').length
   const publishedExams = exams.filter(e => e.status === 'PUBLISHED').length
 
   if (loading) {
@@ -256,7 +206,7 @@ export function ExamsAdminTab({ showMsg }) {
       <PageTitle
         icon={BookMarked}
         title="Examinations"
-        subtitle="Exam periods, paper schedules, seating, invigilation, revaluation and promotion."
+        subtitle="Exam periods, paper schedules, seating and invigilation."
         accent="blue"
         image={uiImages.classroom} imageAlt="Classroom lecture"
         actions={
@@ -266,10 +216,9 @@ export function ExamsAdminTab({ showMsg }) {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <StatCard index={0} label="Exams" value={exams.length} icon={BookMarked} accent="blue" sub={`${publishedExams} published`} glow />
         <StatCard index={1} label="Papers scheduled" value={exams.reduce((sum, e) => sum + Number(e.scheduleCount || 0), 0)} icon={CalendarDays} accent="blue" glow />
-        <StatCard index={2} label="Pending revaluations" value={pendingRevaluations} icon={AlertTriangle} accent={pendingRevaluations > 0 ? 'amber' : 'emerald'} glow />
       </div>
 
       {showExamForm && (
@@ -484,77 +433,6 @@ export function ExamsAdminTab({ showMsg }) {
         </Panel>
       )}
 
-      <Panel title="Revaluation requests" icon={AlertTriangle} accent="amber">
-        {revaluations.length === 0 ? (
-          <p className="text-xs text-slate-400">No revaluation requests yet.</p>
-        ) : (
-          <div className="space-y-2">
-            {revaluations.map(item => (
-              <div key={item.id} className="rounded-xl border border-white/70 bg-white/50 p-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-slate-800">{item.studentName} <span className="text-slate-400 text-xs">({item.enrollmentNumber})</span></p>
-                    <p className="text-xs text-slate-500">{item.courseName} - {item.semesterName}</p>
-                    <p className="text-[11px] text-slate-400 mt-1 max-w-2xl">{item.reason}</p>
-                    {item.response && <p className="text-[11px] text-slate-500 mt-1">Response: {item.response}</p>}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={item.status === 'APPROVED' ? 'success' : item.status === 'REJECTED' ? 'destructive' : 'warning'}>{item.status}</Badge>
-                    {item.status === 'PENDING' && (
-                      <>
-                        <input
-                          value={responses[item.id] || ''}
-                          onChange={e => setResponses({ ...responses, [item.id]: e.target.value })}
-                          placeholder="Response (optional)"
-                          className="collego-input !py-1.5 !text-[11px] w-44"
-                        />
-                        <Button variant="success" size="sm" onClick={() => resolveRevaluation(item, 'APPROVED')}><CheckCircle2 size={12} /> Approve</Button>
-                        <Button variant="destructive" size="sm" onClick={() => resolveRevaluation(item, 'REJECTED')}><XCircle size={12} /> Reject</Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Panel>
-
-      <Panel title="Semester promotion" icon={ArrowUpRight} accent="emerald">
-        <p className="text-xs text-slate-500 mb-4">
-          Promote a batch to the next semester. Current enrolments are closed and new enrolments are created
-          from the target semester's sections. Review the preview before confirming.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5 block">From</label>
-            <select value={promotion.fromSemesterId} onChange={e => setPromotion({ ...promotion, fromSemesterId: e.target.value, preview: null })} className="collego-input">
-              <option value="">Select semester</option>
-              {semesters.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5 block">To</label>
-            <select value={promotion.toSemesterId} onChange={e => setPromotion({ ...promotion, toSemesterId: e.target.value, preview: null })} className="collego-input">
-              <option value="">Select semester</option>
-              {semesters.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          </div>
-          <div className="flex items-end gap-2">
-            <Button variant="outline" size="sm" onClick={previewPromotion}>Preview</Button>
-            <Button variant="gradient" size="sm" onClick={runPromotion} disabled={!promotion.preview}>Promote</Button>
-          </div>
-        </div>
-        {promotion.preview && (
-          <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-xs text-emerald-800">
-            <p className="font-semibold flex items-center gap-1"><GraduationCap size={14} /> {promotion.preview.fromSemester} to {promotion.preview.toSemester}</p>
-            <p className="mt-1">
-              {promotion.preview.studentCount} students in the source semester,{' '}
-              {promotion.preview.eligibleCount} eligible, {promotion.preview.targetSectionCount} sections in the target semester.
-            </p>
-          </div>
-        )}
-      </Panel>
     </div>
   )
 }

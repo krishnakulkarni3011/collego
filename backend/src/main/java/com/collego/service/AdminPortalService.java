@@ -240,7 +240,7 @@ public class AdminPortalService {
         long totalDepartments = departmentRepository.count();
         long totalCourses = courseRepository.count();
         long totalSections = sectionRepository.count();
-        long totalEnrollments = enrollmentRepository.count();
+        long totalEnrollments = enrollmentRepository.countByStatus(com.collego.entity.EnrollmentStatus.ACTIVE);
         long pendingQPs = questionPaperRepository.countByStatus("PENDING");
 
         // Overall attendance
