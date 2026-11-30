@@ -24,6 +24,7 @@ import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Generates the downloadable performance sheet for one teaching section.
@@ -35,10 +36,15 @@ import java.util.List;
 @SuppressWarnings("null")
 public class FacultySectionPdfService {
 
+    private static final double IA_MAX = 50;
+    private static final double IA_SCALED_MAX = 20;
+    private static final double ASSIGNMENT_SCALED_MAX = 10;
+    private static final double TOTAL_MAX = 50;
+
     private static final Font TITLE_FONT = new Font(Font.HELVETICA, 14, Font.BOLD, new Color(0, 51, 102));
-    private static final Font HEADER_FONT = new Font(Font.HELVETICA, 8, Font.BOLD, Color.WHITE);
-    private static final Font BODY_FONT = new Font(Font.HELVETICA, 8, Font.NORMAL, Color.BLACK);
-    private static final Font BODY_BOLD_FONT = new Font(Font.HELVETICA, 8, Font.BOLD, Color.BLACK);
+    private static final Font HEADER_FONT = new Font(Font.HELVETICA, 7.5f, Font.BOLD, Color.WHITE);
+    private static final Font BODY_FONT = new Font(Font.HELVETICA, 7.5f, Font.NORMAL, Color.BLACK);
+    private static final Font BODY_BOLD_FONT = new Font(Font.HELVETICA, 7.5f, Font.BOLD, Color.BLACK);
 
     private final FacultyProfileRepository facultyProfileRepository;
     private final SectionRepository sectionRepository;
@@ -65,7 +71,7 @@ public class FacultySectionPdfService {
                 .toList();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            Document document = new Document(PageSize.A4.rotate(), 24, 24, 24, 24);
+            Document document = new Document(PageSize.A4.rotate(), 20, 20, 20, 20);
             PdfWriter.getInstance(document, baos);
             document.open();
 
@@ -85,23 +91,26 @@ public class FacultySectionPdfService {
 
     private void addStudentTable(Document document, com.collego.entity.Section section,
                                  List<Enrollment> enrollments) throws DocumentException {
-        PdfPTable table = new PdfPTable(7);
+        PdfPTable table = new PdfPTable(10);
         table.setWidthPercentage(100);
-        table.setWidths(new float[]{0.5f, 1.4f, 2.1f, 0.9f, 0.9f, 1.3f, 1.3f});
+        table.setWidths(new float[]{0.4f, 1.25f, 1.8f, 0.85f, 0.85f, 0.85f, 0.85f, 1.05f, 0.95f, 1.15f});
         table.setHeaderRows(1);
 
         Color headerBg = new Color(0, 51, 102);
         addHeaderCell(table, "Sl.", headerBg);
         addHeaderCell(table, "USN", headerBg);
         addHeaderCell(table, "Student Name", headerBg);
-        addHeaderCell(table, "IA-1", headerBg);
-        addHeaderCell(table, "IA-2", headerBg);
-        addHeaderCell(table, "Assignment Marks", headerBg);
+        addHeaderCell(table, "IA-1 / 50", headerBg);
+        addHeaderCell(table, "IA-2 / 50", headerBg);
+        addHeaderCell(table, "IA-1 / 20", headerBg);
+        addHeaderCell(table, "IA-2 / 20", headerBg);
+        addHeaderCell(table, "Assignment / 10", headerBg);
+        addHeaderCell(table, "Total / 50", headerBg);
         addHeaderCell(table, "Attendance", headerBg);
 
         if (enrollments.isEmpty()) {
             PdfPCell empty = new PdfPCell(new Phrase("No students are enrolled in this section.", BODY_FONT));
-            empty.setColspan(7);
+            empty.setColspan(10);
             empty.setHorizontalAlignment(Element.ALIGN_CENTER);
             empty.setPadding(10);
             table.addCell(empty);
@@ -115,41 +124,61 @@ public class FacultySectionPdfService {
             User user = student.getUser();
             Color rowBg = index % 2 == 0 ? new Color(240, 245, 250) : Color.WHITE;
 
-            String ia1 = "-";
-            String ia2 = "-";
+            Double ia1 = null;
+            Double ia2 = null;
             for (InternalMarks mark : internalMarksRepository.findByStudentIdAndSectionId(student.getId(), section.getId())) {
-                String display = value(mark.getObtainedMarks()) + " / " + value(mark.getMaxMarks());
-                if ("IA-1".equals(mark.getExamName())) ia1 = display;
-                if ("IA-2".equals(mark.getExamName())) ia2 = display;
+                if ("IA-1".equals(mark.getExamName())) ia1 = mark.getObtainedMarks();
+                if ("IA-2".equals(mark.getExamName())) ia2 = mark.getObtainedMarks();
             }
 
-            BigDecimal obtained = BigDecimal.ZERO;
-            int maxMarks = 0;
+            double ia1Scaled = ia1 == null ? 0 : scale(ia1, IA_MAX, IA_SCALED_MAX);
+            double ia2Scaled = ia2 == null ? 0 : scale(ia2, IA_MAX, IA_SCALED_MAX);
+
+            BigDecimal assignmentObtained = BigDecimal.ZERO;
+            double assignmentMax = 0;
             for (AssignmentSubmission submission : assignmentSubmissionRepository.findByStudentId(student.getId())) {
                 if (submission.getAssignment() == null || submission.getAssignment().getSection() == null) continue;
                 if (!submission.getAssignment().getSection().getId().equals(section.getId())) continue;
                 if (submission.getMarks() == null) continue;
-                obtained = obtained.add(submission.getMarks());
-                maxMarks += submission.getAssignment().getMaxMarks() == null ? 10 : submission.getAssignment().getMaxMarks();
+                assignmentObtained = assignmentObtained.add(submission.getMarks());
+                assignmentMax += submission.getAssignment().getMaxMarks() == null ? 10 : submission.getAssignment().getMaxMarks();
             }
-            String assignmentMarks = maxMarks == 0 ? "-" : obtained.stripTrailingZeros().toPlainString() + " / " + maxMarks;
+            double assignmentScaled = scale(assignmentObtained.doubleValue(), assignmentMax, ASSIGNMENT_SCALED_MAX);
+
+            double total = round1(ia1Scaled + ia2Scaled + assignmentScaled);
 
             long totalClasses = attendanceRepository.countByStudentIdAndSectionId(student.getId(), section.getId());
             long present = attendanceRepository.countByStudentIdAndSectionIdAndStatus(
                     student.getId(), section.getId(), AttendanceStatus.PRESENT);
             String attendance = totalClasses == 0 ? "-"
-                    : present + " / " + totalClasses + " (" + Math.round((present * 100.0) / totalClasses) + "%)";
+                    : present + " / " + totalClasses + " (" + Math.round((present * 100.0) / totalClasses) + "% )";
 
             addDataCell(table, String.valueOf(index++), rowBg, Element.ALIGN_CENTER, false);
             addDataCell(table, value(student.getEnrollmentNumber()), rowBg, Element.ALIGN_LEFT, false);
             addDataCell(table, value(user.getFirstName() + " " + user.getLastName()), rowBg, Element.ALIGN_LEFT, true);
-            addDataCell(table, ia1, rowBg, Element.ALIGN_CENTER, false);
-            addDataCell(table, ia2, rowBg, Element.ALIGN_CENTER, false);
-            addDataCell(table, assignmentMarks, rowBg, Element.ALIGN_CENTER, false);
+            addDataCell(table, ia1 == null ? "-" : value(ia1) + " / 50", rowBg, Element.ALIGN_CENTER, false);
+            addDataCell(table, ia2 == null ? "-" : value(ia2) + " / 50", rowBg, Element.ALIGN_CENTER, false);
+            addDataCell(table, ia1 == null ? "-" : fmt(ia1Scaled) + " / 20", rowBg, Element.ALIGN_CENTER, false);
+            addDataCell(table, ia2 == null ? "-" : fmt(ia2Scaled) + " / 20", rowBg, Element.ALIGN_CENTER, false);
+            addDataCell(table, assignmentMax == 0 ? "-" : fmt(assignmentScaled) + " / 10", rowBg, Element.ALIGN_CENTER, false);
+            addDataCell(table, fmt(total) + " / 50", rowBg, Element.ALIGN_CENTER, true);
             addDataCell(table, attendance, rowBg, Element.ALIGN_CENTER, false);
         }
 
         document.add(table);
+    }
+
+    private double scale(double obtained, double max, double target) {
+        if (max <= 0) return 0;
+        return round1((obtained / max) * target);
+    }
+
+    private double round1(double value) {
+        return Math.round(value * 10.0) / 10.0;
+    }
+
+    private String fmt(double value) {
+        return String.format(Locale.US, "%.1f", value);
     }
 
     private void addHeaderCell(PdfPTable table, String text, Color background) {
@@ -166,7 +195,7 @@ public class FacultySectionPdfService {
         cell.setBackgroundColor(background);
         cell.setHorizontalAlignment(alignment);
         cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        cell.setPadding(3.5f);
+        cell.setPadding(3.2f);
         table.addCell(cell);
     }
 

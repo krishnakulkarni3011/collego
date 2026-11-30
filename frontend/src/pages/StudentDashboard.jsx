@@ -118,7 +118,7 @@ function OverviewTab({ profile, overall, subjects, internalMarks = [], notificat
     { label: 'Overall Attendance', value: overallPct, decimals: 1, suffix: '%', icon: ClipboardCheck, accent: 'emerald',
       sub: `${overall?.totalPresent ?? 0}/${overall?.totalClasses ?? 0} classes`, onClick: () => onTabChange('attendance'),
       spark: <Sparkline data={attData} color="#10b981" />, glow: true },
-    { label: 'Internal Marks Avg', value: internalAvg, decimals: 1, suffix: '%', icon: BookMarked, accent: 'teal',
+    { label: 'Average Marks', value: internalAvg, decimals: 1, suffix: '%', icon: BookMarked, accent: 'teal',
       sub: `${internalMarks?.length ?? 0} subjects assessed`, onClick: () => onTabChange('marks'), glow: true },
     { label: 'Notifications', value: unread, icon: Bell, accent: 'blue',
       sub: `${notifications.length} total`, onClick: () => onTabChange('notifications'),
@@ -143,7 +143,7 @@ function OverviewTab({ profile, overall, subjects, internalMarks = [], notificat
         image={welcomeStudent}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {statCards.map((c, i) => <StatCard key={c.label} index={i} {...c} />)}
       </div>
 

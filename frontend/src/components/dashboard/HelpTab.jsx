@@ -4,6 +4,10 @@ import { Badge } from '../ui/badge'
 
 const STUDENT_FAQS = [
   {
+    q: 'How can I check my attendance?',
+    a: 'Open the Attendance tab to see subject-wise attendance and your overall percentage.',
+  },
+  {
     q: 'How can I check my marks?',
     a: 'Open the Marks tab to view your internal assessment and assignment marks.',
   },
@@ -12,16 +16,24 @@ const STUDENT_FAQS = [
     a: 'Open the Examinations tab and expand a published exam to see your paper dates and times.',
   },
   {
-    q: 'How can I check my internal assessment marks?',
-    a: 'Open the Marks tab and choose Internal Marks to view your subject-wise marks.',
-  },
-  {
-    q: 'What should I do if there is an error in my attendance?',
-    a: 'Contact the concerned subject faculty and report the discrepancy for correction.',
-  },
-  {
     q: 'How do I submit an assignment?',
     a: 'Open the Assignments tab, choose an assignment, and upload your file or record a physical submission.',
+  },
+  {
+    q: 'Where can I download internal assessment and attendance documents?',
+    a: 'Open the Academic Documents tab to download semester-wise internal assessment and attendance PDFs.',
+  },
+  {
+    q: 'Where do I find study materials and question papers?',
+    a: 'Use the Study Materials and Question Papers tabs in the sidebar to browse and download faculty uploads.',
+  },
+  {
+    q: 'How do I see upcoming placement drives?',
+    a: 'Open the Placements tab to view upcoming company drives and their application details.',
+  },
+  {
+    q: 'How can the AI Assistant help me?',
+    a: 'Use the AI Assistant tab to ask about attendance, marks, placements, timetable and study materials.',
   },
 ]
 
