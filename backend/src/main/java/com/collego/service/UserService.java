@@ -40,7 +40,7 @@ public class UserService {
         }
 
         // Check email uniqueness
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmailAndIsActiveTrue(request.getEmail())) {
             throw new ConflictException("Email already exists: " + request.getEmail());
         }
 

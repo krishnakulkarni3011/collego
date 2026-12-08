@@ -801,7 +801,7 @@ function AcademicsTab({
         actions={<>
           <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
             <Upload size={14} /> Import CSV
-            <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0])} className="hidden" />
+            <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0], { role: 'FACULTY', departmentId: selectedDept.departmentId })} className="hidden" />
           </label>
           <Button variant="gradient" size="sm" onClick={() => setShowCreate(v => !v)}><Plus size={14} /> {showCreate ? 'Cancel' : 'Add Faculty'}</Button>
         </>} />
@@ -878,7 +878,7 @@ function AcademicsTab({
         actions={<>
           <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
             <Upload size={14} /> Import CSV
-            <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0])} className="hidden" />
+            <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0], { role: 'STUDENT', departmentId: selectedDept.departmentId, year: Number(year) })} className="hidden" />
           </label>
           <Button variant="gradient" size="sm" onClick={() => setShowCreate(v => !v)}><Plus size={14} /> {showCreate ? 'Cancel' : 'Add Student'}</Button>
         </>} />
@@ -1737,13 +1737,16 @@ export default function AdminDashboard() {
     }
   }
 
-  const onCsvImport = async (file) => {
+  const onCsvImport = async (file, context = {}) => {
     if (!await confirmAction({
       title: 'Import users from CSV?',
       message: `This will create user accounts from '${file.name}'. This action cannot be undone automatically.`,
       confirmLabel: 'Import',
     })) return
     const fd = new FormData(); fd.append('file', file)
+    if (context.role) fd.append('role', context.role)
+    if (context.departmentId != null) fd.append('departmentId', String(context.departmentId))
+    if (context.year != null) fd.append('year', String(context.year))
     setLoading(true)
     try {
       const res = await api.post('/api/admin/users/import', fd)
