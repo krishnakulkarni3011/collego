@@ -382,10 +382,10 @@ public class AdminPortalService {
      * Aggregated, real-data payload powering the redesigned Admin overview:
      * ranked top performers, the latest distinct notices and the next placement events.
      */
-    public AdminDashboardInsightsResponse getDashboardInsights() {
+    public AdminDashboardInsightsResponse getDashboardInsights(String adminEmail) {
         return AdminDashboardInsightsResponse.builder()
                 .topPerformers(buildTopPerformers(5))
-                .recentNotices(buildRecentNotices(5))
+                .recentNotices(buildRecentNotices(5, adminEmail))
                 .upcomingEvents(buildUpcomingEvents(6))
                 .build();
     }
@@ -415,18 +415,22 @@ public class AdminPortalService {
         }).collect(Collectors.toList());
     }
 
-    private List<AdminDashboardInsightsResponse.NoticeItem> buildRecentNotices(int limit) {
+    private List<AdminDashboardInsightsResponse.NoticeItem> buildRecentNotices(int limit, String adminEmail) {
+        User sender = userRepository.findByEmailIgnoreCase(adminEmail).orElse(null);
+        if (sender == null) {
+            return List.of();
+        }
         Set<String> seen = new HashSet<>();
         List<AdminDashboardInsightsResponse.NoticeItem> items = new ArrayList<>();
-        for (Notification n : notificationRepository.findTop30ByOrderByCreatedAtDesc()) {
-            String key = n.getTitle() == null ? "" : n.getTitle().trim().toLowerCase();
+        for (Broadcast broadcast : broadcastRepository.findBySenderIdOrderByCreatedAtDesc(sender.getId())) {
+            String key = broadcast.getTitle() == null ? "" : broadcast.getTitle().trim().toLowerCase();
             if (!seen.add(key)) continue;
             items.add(AdminDashboardInsightsResponse.NoticeItem.builder()
-                    .id(n.getId())
-                    .title(n.getTitle())
-                    .message(n.getMessage())
-                    .type(n.getType() != null ? n.getType().name() : "GENERAL")
-                    .createdAt(n.getCreatedAt())
+                    .id(broadcast.getId())
+                    .title(broadcast.getTitle())
+                    .message(broadcast.getMessage())
+                    .type(broadcast.getType() != null ? broadcast.getType().name() : "GENERAL")
+                    .createdAt(broadcast.getCreatedAt())
                     .build());
             if (items.size() >= limit) break;
         }
