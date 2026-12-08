@@ -214,10 +214,13 @@ public class AdminController {
     @PostMapping("/users/import")
     public ResponseEntity<BulkImportResponse> bulkImportUsers(
             @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "role", required = false) String role,
+            @RequestParam(value = "departmentId", required = false) Long departmentId,
+            @RequestParam(value = "year", required = false) Integer year,
             Authentication auth,
             HttpServletRequest httpRequest) {
         BulkImportResponse response = adminPortalService.bulkImportUsers(
-                file, auth.getName(), httpRequest.getRemoteAddr());
+                file, role, departmentId, year, auth.getName(), httpRequest.getRemoteAddr());
         return ResponseEntity.ok(response);
     }
 

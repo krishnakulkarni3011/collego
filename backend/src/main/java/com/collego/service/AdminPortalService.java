@@ -73,7 +73,7 @@ public class AdminPortalService {
             user.setLastName(request.getLastName());
         }
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
-            if (!request.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
+            if (!request.getEmail().equals(user.getEmail()) && userRepository.existsByEmailAndIsActiveTrue(request.getEmail())) {
                 throw new ConflictException("Email already in use: " + request.getEmail());
             }
             user.setEmail(request.getEmail());
@@ -132,52 +132,117 @@ public class AdminPortalService {
     // ==================== CSV Bulk Import ====================
 
     @Transactional
-    public BulkImportResponse bulkImportUsers(MultipartFile file, String adminEmail, String ipAddress) {
+    public BulkImportResponse bulkImportUsers(MultipartFile file, String forcedRole,
+                                              Long departmentId, Integer year,
+                                              String adminEmail, String ipAddress) {
         List<String> errors = new ArrayList<>();
         int success = 0;
         int total = 0;
 
+        String roleFilter = forcedRole == null || forcedRole.isBlank()
+                ? null : forcedRole.trim().toUpperCase(Locale.ROOT);
+        if (roleFilter != null && !roleFilter.equals("STUDENT") && !roleFilter.equals("FACULTY")) {
+            throw new BadRequestException("Bulk import role must be STUDENT or FACULTY");
+        }
+        if (roleFilter != null && departmentId == null) {
+            throw new BadRequestException("Department is required for bulk import");
+        }
+        if ("STUDENT".equals(roleFilter) && (year == null || year < 1 || year > 4)) {
+            throw new BadRequestException("Year must be between 1 and 4 for student bulk import");
+        }
+
+        Department fixedDepartment = null;
+        if (departmentId != null) {
+            fixedDepartment = departmentRepository.findById(departmentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + departmentId));
+        }
+
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
-            String headerLine = reader.readLine(); // Skip CSV header
+            String headerLine = reader.readLine();
             if (headerLine == null) {
                 throw new BadRequestException("CSV file is empty");
+            }
+
+            Map<String, Integer> columns = new HashMap<>();
+            String[] headers = headerLine.split(",", -1);
+            for (int i = 0; i < headers.length; i++) {
+                String key = normalizeHeader(headers[i]);
+                if (!key.isEmpty()) {
+                    columns.put(key, i);
+                }
+            }
+
+            if (roleFilter != null) {
+                List<String> required = new ArrayList<>(List.of("firstname", "lastname", "email"));
+                required.add("password");
+                if ("STUDENT".equals(roleFilter)) {
+                    required.addAll(List.of("usn", "section"));
+                } else {
+                    required.addAll(List.of("employeeid", "designation"));
+                }
+                for (String column : required) {
+                    if (!hasColumn(columns, column, "password".equals(column) ? "temporarypassword" : column)) {
+                        throw new BadRequestException("Missing required CSV column: " + column);
+                    }
+                }
             }
 
             String line;
             int lineNum = 1;
             while ((line = reader.readLine()) != null) {
                 lineNum++;
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
                 total++;
                 try {
                     String[] parts = line.split(",", -1);
-                    if (parts.length < 5) {
-                        errors.add("Line " + lineNum + ": Expected at least 5 columns (email,password,firstName,lastName,role[,departmentCode])");
+
+                    String roleName = roleFilter != null
+                            ? roleFilter
+                            : cell(parts, columns, "role").trim().toUpperCase(Locale.ROOT);
+                    if (roleName.isEmpty()) {
+                        errors.add("Line " + lineNum + ": Role is missing");
                         continue;
                     }
-
-                    String email = parts[0].trim();
-                    String password = parts[1].trim();
-                    String firstName = parts[2].trim();
-                    String lastName = parts[3].trim();
-                    String roleStr = parts[4].trim().toUpperCase();
-                    String deptCode = parts.length > 5 ? parts[5].trim() : null;
-
-                    if (userRepository.existsByEmail(email)) {
-                        errors.add("Line " + lineNum + ": Email already exists: " + email);
-                        continue;
-                    }
-
                     Role role;
                     try {
-                        role = Role.valueOf(roleStr);
+                        role = Role.valueOf(roleName);
                     } catch (IllegalArgumentException e) {
-                        errors.add("Line " + lineNum + ": Invalid role: " + roleStr);
+                        errors.add("Line " + lineNum + ": Invalid role: " + roleName);
                         continue;
                     }
-
                     if (role == Role.ADMIN) {
                         errors.add("Line " + lineNum + ": Cannot bulk-create ADMIN accounts");
                         continue;
+                    }
+
+                    String email = cell(parts, columns, "email").trim();
+                    String password = firstNonEmpty(
+                            cell(parts, columns, "temporarypassword").trim(),
+                            cell(parts, columns, "password").trim());
+                    String firstName = cell(parts, columns, "firstname").trim();
+                    String lastName = cell(parts, columns, "lastname").trim();
+
+                    if (email.isEmpty() || password.isEmpty() || firstName.isEmpty() || lastName.isEmpty()) {
+                        errors.add("Line " + lineNum + ": firstName, lastName, email and password are required");
+                        continue;
+                    }
+                    if (userRepository.existsByEmailAndIsActiveTrue(email)) {
+                        errors.add("Line " + lineNum + ": Active email already exists: " + email);
+                        continue;
+                    }
+
+                    Department department = fixedDepartment;
+                    if (department == null) {
+                        String deptCode = cell(parts, columns, "departmentcode").trim();
+                        if (!deptCode.isEmpty()) {
+                            department = departmentRepository.findByCode(deptCode).orElse(null);
+                            if (department == null) {
+                                errors.add("Line " + lineNum + ": Department not found: " + deptCode
+                                        + " (user created without department)");
+                            }
+                        }
                     }
 
                     User user = User.builder()
@@ -190,21 +255,32 @@ public class AdminPortalService {
                             .build();
                     user = userRepository.save(user);
 
-                    Department department = null;
-                    if (deptCode != null && !deptCode.isEmpty()) {
-                        department = departmentRepository.findByCode(deptCode).orElse(null);
-                        if (department == null) {
-                            errors.add("Line " + lineNum + ": Department not found: " + deptCode + " (user created without department)");
-                        }
-                    }
-
                     if (role == Role.STUDENT) {
+                        String usn = firstNonEmpty(cell(parts, columns, "usn").trim(),
+                                cell(parts, columns, "enrollmentnumber").trim());
+                        String section = cell(parts, columns, "section").trim();
+                        Integer semester = year != null ? year * 2 - 1 : parseInt(cell(parts, columns, "semester"));
+                        Integer admissionYear = year != null
+                                ? LocalDate.now().getYear() - (year - 1)
+                                : parseInt(cell(parts, columns, "admissionyear"));
+
                         StudentProfile profile = StudentProfile.builder()
-                                .user(user).department(department).build();
+                                .user(user)
+                                .department(department)
+                                .enrollmentNumber(usn)
+                                .section(section)
+                                .semester(semester)
+                                .admissionYear(admissionYear)
+                                .build();
                         studentProfileRepository.save(profile);
-                    } else if (role == Role.FACULTY) {
+                    } else {
                         FacultyProfile profile = FacultyProfile.builder()
-                                .user(user).department(department).build();
+                                .user(user)
+                                .department(department)
+                                .employeeId(cell(parts, columns, "employeeid").trim())
+                                .designation(cell(parts, columns, "designation").trim())
+                                .isHod(false)
+                                .build();
                         facultyProfileRepository.save(profile);
                     }
 
@@ -221,15 +297,53 @@ public class AdminPortalService {
 
         auditService.log(null, adminEmail, "BULK_IMPORT", null, null,
                 "Bulk imported " + success + "/" + total + " users", ipAddress);
-
         log.info("Admin {} bulk imported {}/{} users", adminEmail, success, total);
 
         return BulkImportResponse.builder()
                 .totalProcessed(total)
                 .successCount(success)
-                .failureCount(total - success)
+                .failureCount(errors.size())
                 .errors(errors)
                 .build();
+    }
+
+    private String normalizeHeader(String value) {
+        if (value == null) return "";
+        return value.replace("\uFEFF", "")
+                .trim()
+                .toLowerCase(Locale.ROOT)
+                .replace("_", "")
+                .replace("-", "")
+                .replace(" ", "");
+    }
+
+    private boolean hasColumn(Map<String, Integer> columns, String... names) {
+        for (String name : names) {
+            if (columns.containsKey(normalizeHeader(name))) return true;
+        }
+        return false;
+    }
+
+    private String cell(String[] parts, Map<String, Integer> columns, String name) {
+        Integer index = columns.get(normalizeHeader(name));
+        if (index == null || index >= parts.length) return "";
+        return parts[index] == null ? "" : parts[index].trim();
+    }
+
+    private String firstNonEmpty(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) return value;
+        }
+        return "";
+    }
+
+    private Integer parseInt(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return Integer.valueOf(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     // ==================== System Overview ====================

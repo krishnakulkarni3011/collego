@@ -14,6 +14,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     Optional<User> findByEmailIgnoreCase(String email);
     boolean existsByEmail(String email);
+    boolean existsByEmailAndIsActiveTrue(String email);
     Optional<User> findByRefreshToken(String refreshToken);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<User> findByPasswordResetToken(String token);
