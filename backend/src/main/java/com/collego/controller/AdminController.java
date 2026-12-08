@@ -292,8 +292,8 @@ public class AdminController {
     }
 
     @GetMapping("/dashboard/insights")
-    public ResponseEntity<AdminDashboardInsightsResponse> getDashboardInsights() {
-        return ResponseEntity.ok(adminPortalService.getDashboardInsights());
+    public ResponseEntity<AdminDashboardInsightsResponse> getDashboardInsights(Authentication auth) {
+        return ResponseEntity.ok(adminPortalService.getDashboardInsights(auth.getName()));
     }
 
     // ==================== Reports (Phase 5) ====================

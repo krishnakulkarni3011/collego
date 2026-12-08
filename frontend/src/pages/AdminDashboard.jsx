@@ -799,15 +799,15 @@ function AcademicsTab({
       <PageTitle icon={Users} title={`${selectedDept.departmentName} Faculty`} subtitle="Add, edit or remove faculty and review career-profile resumes."
         image={uiImages.classroom} imageAlt="Classroom lecture"
         actions={<>
-          <div className="flex flex-col items-start gap-1">
-            <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
-              <Upload size={14} /> Import CSV
-              <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0], { role: 'FACULTY', departmentId: selectedDept.departmentId })} className="hidden" />
-            </label>
-            <p className="text-[9px] text-slate-400 leading-tight max-w-[260px]">CSV: firstName,lastName,email,temporarypassword,employeeId,designation</p>
-          </div>
+          <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+            <Upload size={14} /> Import CSV
+            <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0], { role: 'FACULTY', departmentId: selectedDept.departmentId })} className="hidden" />
+          </label>
           <Button variant="gradient" size="sm" onClick={() => setShowCreate(v => !v)}><Plus size={14} /> {showCreate ? 'Cancel' : 'Add Faculty'}</Button>
         </>} />
+      <div className="flex justify-end -mt-2 mb-3 pr-1">
+        <p className="text-[9px] text-slate-400">CSV: firstName,lastName,email,temporarypassword,employeeId,designation</p>
+      </div>
       {showCreate && renderCreateForm()}
       {editing && renderEditForm()}
       <div className="glass-card overflow-hidden border border-white/60">
@@ -879,15 +879,15 @@ function AcademicsTab({
       <PageTitle icon={GraduationCap} title={`${selectedDept.departmentName} Students`} subtitle="Choose a year and manage the students enrolled in it."
         image={uiImages.studentServices} imageAlt="Student services desk"
         actions={<>
-          <div className="flex flex-col items-start gap-1">
-            <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
-              <Upload size={14} /> Import CSV
-              <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0], { role: 'STUDENT', departmentId: selectedDept.departmentId, year: Number(year) })} className="hidden" />
-            </label>
-            <p className="text-[9px] text-slate-400 leading-tight max-w-[260px]">CSV: firstName,lastName,email,temporarypassword,usn,section</p>
-          </div>
+          <label className="flex items-center gap-2 bg-white border border-white/60 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+            <Upload size={14} /> Import CSV
+            <input type="file" accept=".csv" onChange={e => e.target.files?.[0] && onCsvImport?.(e.target.files[0], { role: 'STUDENT', departmentId: selectedDept.departmentId, year: Number(year) })} className="hidden" />
+          </label>
           <Button variant="gradient" size="sm" onClick={() => setShowCreate(v => !v)}><Plus size={14} /> {showCreate ? 'Cancel' : 'Add Student'}</Button>
         </>} />
+      <div className="flex justify-end -mt-2 mb-3 pr-1">
+        <p className="text-[9px] text-slate-400">CSV: firstName,lastName,email,temporarypassword,usn,section</p>
+      </div>
       <div className="flex flex-wrap gap-2">
         {YEAR_OPTIONS.map(y => (
           <button key={y.value} onClick={() => { setYear(y.value); setShowCreate(false); setEditing(null) }}
