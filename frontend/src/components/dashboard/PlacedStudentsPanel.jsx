@@ -78,9 +78,9 @@ export function PlacedStudentsPanel({ users = [], departments = [], showMsg }) {
             {filtered.length === 0 ? (
               <p className="p-4 text-center text-xs text-slate-400">No students found.</p>
             ) : filtered.map(s => (
-              <button key={s.id} onClick={() => toggle(s.id)} className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-white transition-colors ${selected.includes(s.id) ? 'bg-blue-50/70' : ''}`}>
-                <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${selected.includes(s.id) ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}`}>
-                  {selected.includes(s.id) && <Check size={12} />}
+              <button key={s.id} onClick={() => toggle(s.studentProfileId || s.id)} className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-white transition-colors ${selected.includes(s.studentProfileId || s.id) ? 'bg-blue-50/70' : ''}`}>
+                <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${selected.includes(s.studentProfileId || s.id) ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}`}>
+                  {selected.includes(s.studentProfileId || s.id) && <Check size={12} />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="text-xs font-semibold text-slate-700 block truncate">{s.firstName} {s.lastName}</span>

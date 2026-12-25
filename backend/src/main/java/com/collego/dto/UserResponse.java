@@ -25,6 +25,7 @@ public class UserResponse {
     private Integer semester;
     private String section;
     private Integer admissionYear;
+    private Long studentProfileId;
     private Long facultyProfileId;
     private String employeeId;
     private String designation;
