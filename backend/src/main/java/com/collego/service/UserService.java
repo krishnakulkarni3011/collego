@@ -225,9 +225,9 @@ public class UserService {
     // ── helper: carries dept name + student-specific fields ──────────────────
     private record ProfileExtra(Long departmentId, String departmentName, String departmentCode,
                                 String enrollmentNumber, Integer semester, String section,
-                                Integer admissionYear, Long facultyProfileId, String employeeId,
-                                String designation, String resumeFileName, boolean hasResume,
-                                String resumeStatus, Boolean isHod) {}
+                                Integer admissionYear, Long studentProfileId, Long facultyProfileId,
+                                String employeeId, String designation, String resumeFileName,
+                                boolean hasResume, String resumeStatus, Boolean isHod) {}
 
     private ProfileExtra getProfileExtra(User user) {
         if (user.getRole() == Role.STUDENT) {
@@ -240,7 +240,7 @@ public class UserService {
                             p.getSemester(),
                             p.getSection(),
                             p.getAdmissionYear(),
-                            null, null, null, null, false, null, null))
+                            p.getId(), null, null, null, null, false, null, null))
                     .orElse(emptyExtra());
         }
         if (user.getRole() == Role.FACULTY) {
@@ -249,7 +249,7 @@ public class UserService {
                             p.getDepartment() != null ? p.getDepartment().getId() : null,
                             p.getDepartment() != null ? p.getDepartment().getName() : null,
                             p.getDepartment() != null ? p.getDepartment().getCode() : null,
-                            null, null, null, null, p.getId(),
+                            null, null, null, null, null, p.getId(),
                             p.getEmployeeId(),
                             p.getDesignation(),
                             p.getResumeFileName(),
@@ -267,7 +267,7 @@ public class UserService {
     }
 
     private ProfileExtra emptyExtra() {
-        return new ProfileExtra(null, null, null, null, null, null, null, null, null, null, null, false, null, null);
+        return new ProfileExtra(null, null, null, null, null, null, null, null, null, null, null, null, false, null, null);
     }
 
     private UserResponse mapToUserResponse(User user, ProfileExtra extra) {
@@ -285,6 +285,7 @@ public class UserService {
                 .semester(extra.semester())
                 .section(extra.section())
                 .admissionYear(extra.admissionYear())
+                .studentProfileId(extra.studentProfileId())
                 .facultyProfileId(extra.facultyProfileId())
                 .employeeId(extra.employeeId())
                 .designation(extra.designation())

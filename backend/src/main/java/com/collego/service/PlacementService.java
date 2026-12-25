@@ -584,6 +584,7 @@ public class PlacementService {
         List<PlacedStudentResponse> created = new ArrayList<>();
         for (Long studentId : request.getStudentIds()) {
             StudentProfile student = studentProfileRepository.findById(studentId)
+                    .or(() -> studentProfileRepository.findByUserId(studentId))
                     .orElseThrow(() -> new ResourceNotFoundException("Student not found: " + studentId));
             PlacedStudent record = PlacedStudent.builder()
                     .student(student)
